@@ -32,14 +32,18 @@
         .dashboard-layout { display: none; flex-direction: column; gap: 20px; max-width: 1600px; margin: 0 auto; }
 
         /* Analytics Section */
-        .analytics-panel { display: flex; flex-direction: column; gap: 20px; }
-        .filter-section { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; justify-content: space-between; }
-        .filter-controls { display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end; }
-        .filter-group { display: flex; flex-direction: column; gap: 5px; }
-        .filter-group label { font-size: 12px; font-weight: bold; color: #555; }
-        .filter-group select, .filter-group input { padding: 8px; border-radius: 4px; border: 1px solid #ccc; min-width: 140px; box-sizing: border-box; }
+        .analytics-panel { display: flex; flex-direction: column; gap: 16px; }
+        .filter-section { background: white; padding: 18px 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; justify-content: space-between; }
+        .filter-controls { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; flex: 1; }
+        .filter-group { display: flex; flex-direction: column; gap: 5px; min-width: 155px; }
+        .filter-col-picker { font-size: 11px; font-weight: 700; color: #1F497D; border: 1px solid #d7e2ee; background: #f4f8fc; border-radius: 4px; padding: 3px 6px; cursor: pointer; max-width: 185px; }
+        .filter-group select.filter-val-select, .filter-group input { padding: 8px; border-radius: 4px; border: 1px solid #ccc; min-width: 145px; box-sizing: border-box; }
         .filter-group select:disabled, .filter-group input:disabled { background-color: #f0f0f0; color: #888; cursor: not-allowed; }
-        .action-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+        .range-inputs { display: flex; gap: 6px; }
+        .range-inputs input { min-width: 82px; width: 82px; }
+
+        .action-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .export-opt { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #444; cursor: pointer; user-select: none; }
         .btn-action { background-color: #1F497D; color: white; font-weight: 600; border: none; border-radius: 4px; padding: 9px 14px; cursor: pointer; font-size: 13px; }
         .btn-action:hover { background-color: #16365c; }
         .btn-secondary { background-color: #6c757d; }
@@ -47,12 +51,24 @@
         .btn-export { background-color: #2e7d32; }
         .btn-export:hover { background-color: #1b5e20; }
 
-        .card { background: #4F81BD; color: white; padding: 15px 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); text-align: center; display: flex; flex-direction: column; justify-content: center; }
-        .card h3 { margin: 0; font-size: 14px; text-transform: uppercase; font-weight: normal; }
-        .card .value { font-size: 28px; font-weight: bold; margin-top: 5px; }
+        /* KPI Strip */
+        .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+        .card { background: #4F81BD; color: white; padding: 14px 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.08); text-align: left; display: flex; flex-direction: column; justify-content: center; }
+        .card.card-teal { background: #2c7a7b; }
+        .card h3 { margin: 0; font-size: 12px; text-transform: uppercase; font-weight: 600; opacity: 0.92; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .card .value { font-size: 26px; font-weight: bold; margin-top: 4px; line-height: 1.15; }
+        .card .sub { font-size: 12px; margin-top: 4px; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+        /* Charts */
         .charts-container { display: flex; gap: 20px; flex-wrap: wrap; }
-        .chart-box { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); flex: 1; min-width: min(350px, 100%); height: 300px; position: relative; box-sizing: border-box; }
+        .chart-box { background: white; padding: 14px 18px 18px 18px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); flex: 1; min-width: min(350px, 100%); height: 330px; position: relative; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; }
+        .chart-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid #eef2f6; padding-bottom: 8px; }
+        .chart-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+        .chart-title { font-size: 13px; font-weight: 700; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chart-filter-chip { display: none; background: #e8f1fb; color: #1F497D; border: 1px solid #b6d0ec; border-radius: 12px; padding: 2px 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
+        .chart-filter-chip:hover { background: #d5e6f8; }
+        .chart-field-select { font-size: 12px; padding: 4px 6px; border-radius: 4px; border: 1px solid #ccc; color: #333; max-width: 180px; background: #fafafa; }
+        .chart-canvas-wrap { flex: 1; min-height: 0; position: relative; }
 
         /* Table Section */
         .table-container { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 100%; box-sizing: border-box; }
@@ -64,7 +80,32 @@
         .dt-button.buttons-colvis { background-color: #1F497D !important; color: white !important; font-weight: bold; border-radius: 4px; padding: 8px 12px; border: none; }
         div.dt-button-collection { position: fixed !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) !important; max-height: 70vh !important; overflow-y: auto !important; z-index: 2002 !important; width: 280px !important; margin: 0 !important; background: #fff !important; box-shadow: 0 8px 24px rgba(0,0,0,0.25) !important; border-radius: 6px !important; padding: 8px !important; }
 
-        .separator { border-top: 2px dashed #ccc; margin: 20px 0; }
+        /* Segmentation Summary Matrix */
+        .segmentation-container { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; }
+        .seg-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .seg-header h3 { margin: 0; color: #333; }
+        .seg-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .seg-control-group { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #444; }
+        .seg-control-group select { padding: 6px 8px; border-radius: 4px; border: 1px solid #ccc; font-size: 12px; }
+        .seg-table-wrap { overflow-x: auto; width: 100%; }
+        .seg-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; white-space: nowrap; }
+        .seg-table th, .seg-table td { border: 1px solid #222; padding: 4px 8px; }
+        .seg-th-blue { background-color: #8db4e2; color: #000; font-weight: 700; }
+        .seg-th-yellow { background-color: #ffff00; color: #000; font-weight: 700; }
+        .seg-th-gold { background-color: #ffc000; color: #000; font-weight: 700; }
+        .seg-th-sky { background-color: #b8cce4; color: #000; font-weight: 700; }
+        .seg-th-green { background-color: #c4d79b; color: #000; font-weight: 700; }
+        .seg-th-lavender { background-color: #d9e1f2; color: #000; font-weight: 700; }
+        .seg-row-detail td:first-child { text-align: left; }
+        .seg-row-subtotal { background-color: #f3f6fa; font-weight: 700; }
+        .seg-row-subtotal td:first-child { text-align: left; }
+        .seg-row-grand { background-color: #e9eff7; font-weight: 700; border-top: 2px solid #000; border-bottom: 2px solid #000; }
+        .seg-row-grand td:first-child { text-align: left; }
+        .seg-row-bdm { background-color: #8ea9db; color: #000; font-weight: 700; border-top: 2px solid #000; border-bottom: 2px solid #000; }
+        .seg-target-input { width: 44px; text-align: center; font-weight: 700; font-size: 12px; border: 1px solid #d4b800; background: #fffb99; border-radius: 3px; padding: 1px 2px; }
+        .seg-note { font-size: 12px; color: #666; }
+
+        .separator { border-top: 2px dashed #ccc; margin: 4px 0; }
     </style>
 </head>
 <body>
@@ -78,7 +119,7 @@
             <select id="sheetSelect"></select>
         </div>
         <div id="emptyHint" class="empty-hint">Select or drag &amp; drop an Excel (.xlsx / .xls) or CSV file to load the dashboard, filters, charts, and records table.</div>
-        <div id="fileStatus" class="file-status"></div>
+        <div id="fileStatus" class="file-status" aria-live="polite"></div>
         <div id="loading" class="loading">Processing file... Please wait.</div>
         <div id="uploadError" class="upload-error" role="alert"></div>
     </div>
@@ -90,39 +131,132 @@
             <div class="filter-section">
                 <div class="filter-controls">
                     <div class="filter-group">
-                        <label for="globalTerritoryFilter">Territory:</label>
-                        <select id="globalTerritoryFilter"><option value="All">All Territories</option></select>
+                        <select id="filterCol1" class="filter-col-picker" aria-label="Filter 1 column"></select>
+                        <select id="filterVal1" class="filter-val-select" aria-label="Filter 1 value"><option value="All">All</option></select>
                     </div>
                     <div class="filter-group">
-                        <label for="globalTownFilter">Town Place:</label>
-                        <select id="globalTownFilter"><option value="All">All Towns</option></select>
+                        <select id="filterCol2" class="filter-col-picker" aria-label="Filter 2 column"></select>
+                        <select id="filterVal2" class="filter-val-select" aria-label="Filter 2 value"><option value="All">All</option></select>
                     </div>
                     <div class="filter-group">
-                        <label for="globalStatusFilter">Status:</label>
-                        <select id="globalStatusFilter"><option value="All">All Statuses</option></select>
+                        <select id="filterCol3" class="filter-col-picker" aria-label="Filter 3 column"></select>
+                        <select id="filterVal3" class="filter-val-select" aria-label="Filter 3 value"><option value="All">All</option></select>
                     </div>
                     <div class="filter-group">
-                        <label for="mdlMin">MDL Range (Min - Max):</label>
-                        <div style="display: flex; gap: 5px;">
-                            <input type="number" id="mdlMin" placeholder="Min" aria-label="MDL Minimum" style="width: 80px;">
-                            <input type="number" id="mdlMax" placeholder="Max" aria-label="MDL Maximum" style="width: 80px;">
+                        <select id="rangeCol" class="filter-col-picker" aria-label="Numeric range column"></select>
+                        <div class="range-inputs">
+                            <input type="number" id="rangeMin" placeholder="Min" aria-label="Range Minimum">
+                            <input type="number" id="rangeMax" placeholder="Max" aria-label="Range Maximum">
                         </div>
                     </div>
-                    <div class="action-buttons">
-                        <button type="button" id="resetFiltersBtn" class="btn-action btn-secondary">Reset Filters</button>
-                        <button type="button" id="exportExcelBtn" class="btn-action btn-export">Export Filtered Excel</button>
-                    </div>
                 </div>
-                <div class="card">
-                    <h3>Filtered Count</h3>
-                    <div class="value" id="totalCount">0</div>
+                <div class="action-controls">
+                    <button type="button" id="resetFiltersBtn" class="btn-action btn-secondary">Reset Filters</button>
+                    <label class="export-opt"><input type="checkbox" id="exportVisibleOnly" checked> Visible cols only</label>
+                    <button type="button" id="exportExcelBtn" class="btn-action btn-export">Export Filtered Excel</button>
                 </div>
             </div>
 
+            <!-- KPI Summary Strip -->
+            <div class="kpi-strip">
+                <div class="card">
+                    <h3>Filtered Count</h3>
+                    <div class="value" id="totalCount" aria-live="polite">0</div>
+                    <div class="sub" id="kpiTotalSub">of 0 total rows</div>
+                </div>
+                <div class="card card-teal">
+                    <h3 id="kpiStatusLabel">Active Status</h3>
+                    <div class="value" id="kpiStatusValue">—</div>
+                    <div class="sub" id="kpiStatusSub">No status column</div>
+                </div>
+            </div>
+
+            <!-- Dynamic Click-to-Filter Charts -->
             <div class="charts-container">
-                <div class="chart-box"><canvas id="specialtyChart"></canvas></div>
-                <div class="chart-box"><canvas id="classChart"></canvas></div>
-                <div class="chart-box"><canvas id="townChart"></canvas></div>
+                <div class="chart-box">
+                    <div class="chart-header">
+                        <div class="chart-title-wrap">
+                            <span class="chart-title" id="chartTitle1">Chart 1</span>
+                            <button type="button" class="chart-filter-chip" id="chartChip1" title="Click to clear filter"></button>
+                        </div>
+                        <select id="chartField1" class="chart-field-select" aria-label="Chart 1 column"></select>
+                    </div>
+                    <div class="chart-canvas-wrap"><canvas id="chartCanvas1"></canvas></div>
+                </div>
+                <div class="chart-box">
+                    <div class="chart-header">
+                        <div class="chart-title-wrap">
+                            <span class="chart-title" id="chartTitle2">Chart 2</span>
+                            <button type="button" class="chart-filter-chip" id="chartChip2" title="Click to clear filter"></button>
+                        </div>
+                        <select id="chartField2" class="chart-field-select" aria-label="Chart 2 column"></select>
+                    </div>
+                    <div class="chart-canvas-wrap"><canvas id="chartCanvas2"></canvas></div>
+                </div>
+                <div class="chart-box">
+                    <div class="chart-header">
+                        <div class="chart-title-wrap">
+                            <span class="chart-title" id="chartTitle3">Chart 3</span>
+                            <button type="button" class="chart-filter-chip" id="chartChip3" title="Click to clear filter"></button>
+                        </div>
+                        <select id="chartField3" class="chart-field-select" aria-label="Chart 3 column"></select>
+                    </div>
+                    <div class="chart-canvas-wrap"><canvas id="chartCanvas3"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="separator"></div>
+
+        <!-- Segmentation Summary Matrix -->
+        <div class="segmentation-container" id="segmentationSection">
+            <div class="seg-header">
+                <h3>Territory &amp; Activity Segmentation Summary</h3>
+                <div class="seg-controls">
+                    <label class="seg-control-group">
+                        Scope:
+                        <select id="segScopeSelect" aria-label="Segmentation data scope">
+                            <option value="filtered">Filtered Table Rows</option>
+                            <option value="active">Active Rows Only</option>
+                            <option value="all">All Uploaded Rows</option>
+                        </select>
+                    </label>
+                    <label class="seg-control-group">
+                        Place Column:
+                        <select id="segPlaceCol" aria-label="Segmentation place column"></select>
+                    </label>
+                    <label class="export-opt"><input type="checkbox" id="segHideZeros" checked> Blank 0 in detail rows</label>
+                    <button type="button" id="exportSegExcelBtn" class="btn-action btn-export">Export Summary Excel</button>
+                </div>
+            </div>
+            <div id="segNote" class="seg-note" style="display:none;"></div>
+            <div class="seg-table-wrap">
+                <table id="segmentationTable" class="seg-table"></table>
+            </div>
+        </div>
+
+        <div class="separator"></div>
+
+        <!-- Zone / Territory Visit & Dr Segmentation Summary -->
+        <div class="segmentation-container" id="territorySegSection">
+            <div class="seg-header">
+                <h3>Zone &amp; Territory Dr Segmentation Summary</h3>
+                <div class="seg-controls">
+                    <label class="seg-control-group">
+                        Scope:
+                        <select id="terrSegScope" aria-label="Zone territory segmentation scope">
+                            <option value="filtered">Filtered Table Rows</option>
+                            <option value="active">Active Rows Only</option>
+                            <option value="all">All Uploaded Rows</option>
+                        </select>
+                    </label>
+                    <label class="export-opt"><input type="checkbox" id="terrSegShowTarget" checked> Show Target Row</label>
+                    <button type="button" id="exportTerrSegBtn" class="btn-action btn-export">Export Territory Excel</button>
+                </div>
+            </div>
+            <div id="terrSegNote" class="seg-note" style="display:none;"></div>
+            <div class="seg-table-wrap">
+                <table id="territorySegTable" class="seg-table"></table>
             </div>
         </div>
 
@@ -146,15 +280,75 @@
 
     <script>
         let currentData = [];
+        let currentFields = [];
         let currentWorkbook = null;
         let currentFileName = '';
         let dataTableInstance = null;
-        let specialtyChart, classChart, townChart;
-        let activeFields = {};
         let columnFilterSelects = {};
-        let mdlDebounceTimer = null;
+        let rangeDebounceTimer = null;
+
         const EMPTY_TOKEN = '__EMPTY__';
+        const NONE_FIELD = '__NONE__';
         const naturalCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+        const filterSlots = [
+            { colEl: '#filterCol1', valEl: '#filterVal1', field: null, preferred: ['Territory', 'TERRITORY'] },
+            { colEl: '#filterCol2', valEl: '#filterVal2', field: null, preferred: ['Town Place', 'TownPlace', 'Town'] },
+            { colEl: '#filterCol3', valEl: '#filterVal3', field: null, preferred: ['Dr Status', 'Status', 'DR Status'] }
+        ];
+
+        const rangeSlot = {
+            colEl: '#rangeCol',
+            minEl: '#rangeMin',
+            maxEl: '#rangeMax',
+            field: null,
+            preferred: ['MDL Number', 'MDL', 'MDL_Number']
+        };
+
+        const chartSlots = [
+            {
+                id: 1,
+                type: 'bar',
+                color: '#4F81BD',
+                canvasEl: 'chartCanvas1',
+                fieldEl: '#chartField1',
+                titleEl: '#chartTitle1',
+                chipEl: '#chartChip1',
+                titlePrefix: 'Top ',
+                showLegend: false,
+                field: null,
+                preferred: ['Specialty as per Qualification', 'Specialty'],
+                instance: null
+            },
+            {
+                id: 2,
+                type: 'bar',
+                color: ['#4F81BD', '#C0504D', '#9BBB59', '#8064A2', '#F79646', '#4BACC6', '#7F7F7F', '#2C4D75', '#772C2A', '#5F7530'],
+                canvasEl: 'chartCanvas2',
+                fieldEl: '#chartField2',
+                titleEl: '#chartTitle2',
+                chipEl: '#chartChip2',
+                titlePrefix: 'Top ',
+                showLegend: false,
+                field: null,
+                preferred: ['Class'],
+                instance: null
+            },
+            {
+                id: 3,
+                type: 'bar',
+                color: '#9BBB59',
+                canvasEl: 'chartCanvas3',
+                fieldEl: '#chartField3',
+                titleEl: '#chartTitle3',
+                chipEl: '#chartChip3',
+                titlePrefix: 'Top ',
+                showLegend: false,
+                field: null,
+                preferred: ['Town Place', 'TownPlace', 'Town'],
+                instance: null
+            }
+        ];
 
         function showUploadError(msg) {
             const errEl = document.getElementById('uploadError');
@@ -193,33 +387,80 @@
         function parseNumericValue(val) {
             if (val === '' || val === null || val === undefined) return NaN;
             if (typeof val === 'number') return val;
-            const cleaned = String(val).replace(/,/g, '').trim();
-            return cleaned === '' ? NaN : parseFloat(cleaned);
+            const str = String(val).replace(/,/g, '').trim();
+            if (!/^[+-]?(\d+(\.\d+)?|\.\d+)$/.test(str)) return NaN;
+            return parseFloat(str);
         }
 
-        // Custom DataTables filter for MDL Number Range (scoped to #dynamicTable)
+        function profileColumns(fields, data) {
+            const sample = data.slice(0, 500);
+            return fields.map(f => {
+                const distinct = new Set();
+                let nonEmptyCount = 0;
+                let numericCount = 0;
+                sample.forEach(row => {
+                    const v = normalizeCellValue(row[f]);
+                    if (v !== '') {
+                        nonEmptyCount++;
+                        distinct.add(String(v));
+                        if (!isNaN(parseNumericValue(v))) numericCount++;
+                    }
+                });
+                return {
+                    field: f,
+                    distinctCount: distinct.size,
+                    nonEmptyCount,
+                    isNumeric: nonEmptyCount > 0 && numericCount / nonEmptyCount >= 0.8
+                };
+            });
+        }
+
+        function pickSmartField(fields, profiles, preferred, usedSet, preferNumeric) {
+            const match = findFieldName(fields, preferred);
+            if (match && !usedSet.has(match)) {
+                usedSet.add(match);
+                return match;
+            }
+            if (preferNumeric) {
+                const numMatch = profiles.find(p => p.isNumeric && p.distinctCount > 1 && !usedSet.has(p.field));
+                if (numMatch) {
+                    usedSet.add(numMatch.field);
+                    return numMatch.field;
+                }
+                return null;
+            }
+            const catMatch = profiles.find(p => !p.isNumeric && p.distinctCount >= 2 && p.distinctCount <= 50 && !usedSet.has(p.field))
+                || profiles.find(p => p.distinctCount >= 2 && !usedSet.has(p.field))
+                || profiles.find(p => !usedSet.has(p.field));
+            if (catMatch) {
+                usedSet.add(catMatch.field);
+                return catMatch.field;
+            }
+            return fields[0] || null;
+        }
+
+        // Custom DataTables filter for dynamic Numeric Range (scoped to #dynamicTable)
         $.fn.dataTable.ext.search = [];
         $.fn.dataTable.ext.search.push(
             function(settings, data, dataIndex, rowData) {
                 if (!settings.nTable || settings.nTable.id !== 'dynamicTable') return true;
 
-                const min = parseNumericValue($('#mdlMin').val());
-                const max = parseNumericValue($('#mdlMax').val());
-
+                const min = parseNumericValue($(rangeSlot.minEl).val());
+                const max = parseNumericValue($(rangeSlot.maxEl).val());
                 if (isNaN(min) && isNaN(max)) return true;
-                if (!activeFields.mdl) return true;
+                if (!rangeSlot.field) return true;
 
-                const mdlRaw = rowData ? rowData[activeFields.mdl] : undefined;
-                const mdl = parseNumericValue(mdlRaw);
+                const rawVal = rowData ? rowData[rangeSlot.field] : undefined;
+                const num = parseNumericValue(rawVal);
 
-                if (isNaN(mdl)) return false;
-                if (!isNaN(min) && mdl < min) return false;
-                if (!isNaN(max) && mdl > max) return false;
+                if (isNaN(num)) return false;
+                if (!isNaN(min) && num < min) return false;
+                if (!isNaN(max) && num > max) return false;
                 return true;
             }
         );
 
-        // Close ColVis collection on Escape and clean up backdrop
+        // Close ColVis collection on Escape
         $(document).on('keydown', function(e) {
             if (e.key === 'Escape' && $('div.dt-button-collection').length) {
                 $('div.dt-button-background').trigger('click');
@@ -352,6 +593,7 @@
                 showUploadError('No valid column headers found.');
                 return;
             }
+            currentFields = cleanFields;
 
             currentData = rawArray.map(row => {
                 const newRow = {};
@@ -365,16 +607,21 @@
                 return newRow;
             });
 
-            activeFields = {
-                territory: findFieldName(cleanFields, ['Territory', 'TERRITORY']),
-                town: findFieldName(cleanFields, ['Town Place', 'TownPlace', 'Town']),
-                status: findFieldName(cleanFields, ['Dr Status', 'Status', 'DR Status']),
-                mdl: findFieldName(cleanFields, ['MDL Number', 'MDL', 'MDL_Number']),
-                specialty: findFieldName(cleanFields, ['Specialty as per Qualification', 'Specialty']),
-                cls: findFieldName(cleanFields, ['Class'])
-            };
+            const profiles = profileColumns(cleanFields, currentData);
 
-            initGlobalFilters();
+            const usedFilterFields = new Set();
+            filterSlots.forEach(slot => {
+                slot.field = pickSmartField(cleanFields, profiles, slot.preferred, usedFilterFields, false);
+            });
+            rangeSlot.field = pickSmartField(cleanFields, profiles, rangeSlot.preferred, new Set(), true);
+
+            const usedChartFields = new Set();
+            chartSlots.forEach(slot => {
+                slot.field = pickSmartField(cleanFields, profiles, slot.preferred, usedChartFields, false);
+            });
+
+            initGlobalFilters(profiles);
+            initSegmentationControls();
             initCharts();
             buildTable(cleanFields);
             updateAnalyticsFromTable();
@@ -388,24 +635,7 @@
             document.getElementById('mainDashboard').style.display = 'flex';
         }
 
-        // --- ANALYTICS LOGIC --- //
-        function populateSelectOptions($select, defaultLabel, values, includeEmptyOption, isAvailable) {
-            $select.empty();
-            if (!isAvailable) {
-                $select.append($('<option>').val('All').text(defaultLabel + ' (N/A)'));
-                $select.prop('disabled', true);
-                return;
-            }
-            $select.prop('disabled', false);
-            $select.append($('<option>').val('All').text(defaultLabel));
-            values.forEach(v => {
-                $select.append($('<option>').val(v).text(v));
-            });
-            if (includeEmptyOption) {
-                $select.append($('<option>').val(EMPTY_TOKEN).text('Unknown / Blank'));
-            }
-        }
-
+        // --- UNIFIED FILTER SYNC --- //
         function getUniqueSortedValues(data, fieldName) {
             if (!fieldName) return { values: [], hasEmpty: false };
             const set = new Set();
@@ -419,105 +649,215 @@
                     set.add(str);
                 }
             });
-            const values = Array.from(set).sort(naturalCollator.compare);
-            return { values, hasEmpty };
+            return { values: Array.from(set).sort(naturalCollator.compare), hasEmpty };
         }
 
-        function syncGlobalFilterToColumn(fieldName, selectedVal) {
-            if (!dataTableInstance || !fieldName) return;
+        function populateFilterValues(slot) {
+            const $valSel = $(slot.valEl).empty();
+            if (!slot.field || slot.field === NONE_FIELD) {
+                $valSel.append($('<option>').val('All').text('N/A')).prop('disabled', true);
+                return;
+            }
+            const info = getUniqueSortedValues(currentData, slot.field);
+            $valSel.prop('disabled', false);
+            $valSel.append($('<option>').val('All').text('All (' + slot.field + ')'));
+            info.values.forEach(v => {
+                $valSel.append($('<option>').val(v).text(v));
+            });
+            if (info.hasEmpty) {
+                $valSel.append($('<option>').val(EMPTY_TOKEN).text('Unknown / Blank'));
+            }
+        }
+
+        function getActiveColumnFilterValue(fieldName) {
+            if (!dataTableInstance || !fieldName) return '';
+            const colIdx = dataTableInstance.column(fieldName + ':name').index();
+            if (colIdx === undefined) return '';
+            if (columnFilterSelects[colIdx]) {
+                return columnFilterSelects[colIdx].val() || '';
+            }
+            const currentSearch = dataTableInstance.column(colIdx).search();
+            if (currentSearch === '^$') return EMPTY_TOKEN;
+            if (currentSearch.startsWith('^') && currentSearch.endsWith('$')) {
+                return currentSearch.slice(1, -1).replace(/\\(.)/g, '$1');
+            }
+            return '';
+        }
+
+        function applyColumnFilter(fieldName, targetVal, shouldDraw) {
+            if (!dataTableInstance || !fieldName || fieldName === NONE_FIELD) return;
             const colIdx = dataTableInstance.column(fieldName + ':name').index();
             if (colIdx === undefined) return;
 
+            const normalized = (!targetVal || targetVal === 'All') ? '' : targetVal;
             let searchPattern = '';
-            let colSelectVal = '';
-            if (selectedVal === EMPTY_TOKEN) {
+            if (normalized === EMPTY_TOKEN) {
                 searchPattern = '^$';
-                colSelectVal = EMPTY_TOKEN;
-            } else if (selectedVal && selectedVal !== 'All') {
-                searchPattern = '^' + $.fn.dataTable.util.escapeRegex(selectedVal) + '$';
-                colSelectVal = selectedVal;
+            } else if (normalized !== '') {
+                searchPattern = '^' + $.fn.dataTable.util.escapeRegex(normalized) + '$';
             }
 
             dataTableInstance.column(colIdx).search(searchPattern, true, false);
             if (columnFilterSelects[colIdx]) {
-                columnFilterSelects[colIdx].val(colSelectVal);
+                columnFilterSelects[colIdx].val(normalized);
+            }
+
+            filterSlots.forEach(slot => {
+                if (slot.field === fieldName) {
+                    $(slot.valEl).val(normalized === '' ? 'All' : normalized);
+                }
+            });
+
+            if (shouldDraw) {
+                dataTableInstance.draw();
             }
         }
 
-        function initGlobalFilters() {
-            const terrInfo = getUniqueSortedValues(currentData, activeFields.territory);
-            const statInfo = getUniqueSortedValues(currentData, activeFields.status);
-            const townInfo = getUniqueSortedValues(currentData, activeFields.town);
+        function populateFieldPicker($select, fields, selectedField, allowNoneLabel) {
+            $select.empty();
+            if (allowNoneLabel) {
+                $select.append($('<option>').val(NONE_FIELD).text(allowNoneLabel));
+            }
+            fields.forEach(f => {
+                $select.append($('<option>').val(f).text(f));
+            });
+            $select.val(selectedField || (allowNoneLabel ? NONE_FIELD : fields[0]));
+        }
 
-            populateSelectOptions($('#globalTerritoryFilter'), 'All Territories', terrInfo.values, terrInfo.hasEmpty, Boolean(activeFields.territory));
-            populateSelectOptions($('#globalStatusFilter'), 'All Statuses', statInfo.values, statInfo.hasEmpty, Boolean(activeFields.status));
-            populateSelectOptions($('#globalTownFilter'), 'All Towns', townInfo.values, townInfo.hasEmpty, Boolean(activeFields.town));
+        function initGlobalFilters(profiles) {
+            filterSlots.forEach(slot => {
+                populateFieldPicker($(slot.colEl), currentFields, slot.field, null);
+                populateFilterValues(slot);
 
-            const hasMdl = Boolean(activeFields.mdl);
-            $('#mdlMin').val('').prop('disabled', !hasMdl);
-            $('#mdlMax').val('').prop('disabled', !hasMdl);
-
-            $('#globalTerritoryFilter, #globalTownFilter, #globalStatusFilter')
-                .off('change')
-                .on('change', function() {
-                    syncGlobalFilterToColumn(activeFields.territory, $('#globalTerritoryFilter').val());
-                    syncGlobalFilterToColumn(activeFields.town, $('#globalTownFilter').val());
-                    syncGlobalFilterToColumn(activeFields.status, $('#globalStatusFilter').val());
+                $(slot.colEl).off('change').on('change', function() {
+                    const prevField = slot.field;
+                    const nextField = $(this).val();
+                    if (prevField && prevField !== nextField) {
+                        applyColumnFilter(prevField, '', false);
+                    }
+                    slot.field = nextField;
+                    populateFilterValues(slot);
+                    const syncedVal = getActiveColumnFilterValue(nextField);
+                    if (syncedVal) $(slot.valEl).val(syncedVal);
                     if (dataTableInstance) dataTableInstance.draw();
                 });
 
-            $('#mdlMin, #mdlMax')
+                $(slot.valEl).off('change').on('change', function() {
+                    applyColumnFilter(slot.field, $(this).val(), true);
+                });
+            });
+
+            const numericFields = profiles.filter(p => p.isNumeric).map(p => p.field);
+            const rangeChoices = numericFields.length > 0 ? numericFields : currentFields;
+            populateFieldPicker($(rangeSlot.colEl), rangeChoices, rangeSlot.field, 'Range: None');
+            const hasRange = Boolean(rangeSlot.field);
+            $(rangeSlot.minEl).val('').prop('disabled', !hasRange);
+            $(rangeSlot.maxEl).val('').prop('disabled', !hasRange);
+
+            $(rangeSlot.colEl).off('change').on('change', function() {
+                const chosen = $(this).val();
+                rangeSlot.field = chosen === NONE_FIELD ? null : chosen;
+                const enabled = Boolean(rangeSlot.field);
+                $(rangeSlot.minEl).val('').prop('disabled', !enabled);
+                $(rangeSlot.maxEl).val('').prop('disabled', !enabled);
+                if (dataTableInstance) dataTableInstance.draw();
+            });
+
+            $(rangeSlot.minEl + ', ' + rangeSlot.maxEl)
                 .off('input change')
                 .on('input change', function() {
-                    clearTimeout(mdlDebounceTimer);
-                    mdlDebounceTimer = setTimeout(function() {
+                    clearTimeout(rangeDebounceTimer);
+                    rangeDebounceTimer = setTimeout(function() {
                         if (dataTableInstance) dataTableInstance.draw();
                     }, 150);
                 });
 
-            $('#resetFiltersBtn')
-                .off('click')
-                .on('click', function() {
-                    $('#globalTerritoryFilter').val('All');
-                    $('#globalTownFilter').val('All');
-                    $('#globalStatusFilter').val('All');
-                    $('#mdlMin').val('');
-                    $('#mdlMax').val('');
+            $('#resetFiltersBtn').off('click').on('click', function() {
+                filterSlots.forEach(slot => {
+                    $(slot.valEl).val('All');
+                });
+                $(rangeSlot.minEl).val('');
+                $(rangeSlot.maxEl).val('');
 
-                    if (dataTableInstance) {
-                        dataTableInstance.search('');
-                        dataTableInstance.columns().search('');
-                        Object.values(columnFilterSelects).forEach($sel => $sel.val(''));
-                        dataTableInstance.draw();
-                    }
+                if (dataTableInstance) {
+                    dataTableInstance.search('');
+                    dataTableInstance.columns().search('');
+                    Object.values(columnFilterSelects).forEach($sel => $sel.val(''));
+                    dataTableInstance.draw();
+                }
+            });
+
+            $('#exportExcelBtn').off('click').on('click', function() {
+                if (!dataTableInstance) return;
+                const rowsToExport = dataTableInstance.rows({ search: 'applied' }).data().toArray();
+                if (rowsToExport.length === 0) {
+                    alert('No filtered records to export.');
+                    return;
+                }
+
+                const visibleOnly = $('#exportVisibleOnly').is(':checked');
+                const exportHeaders = visibleOnly
+                    ? dataTableInstance.columns(':visible').indexes().toArray()
+                        .map(idx => dataTableInstance.settings()[0].aoColumns[idx].name)
+                    : currentFields;
+
+                if (exportHeaders.length === 0) {
+                    alert('No visible columns selected to export.');
+                    return;
+                }
+
+                const projectedRows = rowsToExport.map(row => {
+                    const out = {};
+                    exportHeaders.forEach(colName => {
+                        out[colName] = row[colName] !== undefined ? row[colName] : '';
+                    });
+                    return out;
                 });
 
-            $('#exportExcelBtn')
-                .off('click')
-                .on('click', function() {
-                    if (!dataTableInstance) return;
-                    const rowsToExport = dataTableInstance.rows({ search: 'applied' }).data().toArray();
-                    if (rowsToExport.length === 0) {
-                        alert('No filtered records to export.');
-                        return;
-                    }
-                    const worksheet = XLSX.utils.json_to_sheet(rowsToExport);
-                    const workbook = XLSX.utils.book_new();
-                    XLSX.utils.book_append_sheet(workbook, worksheet, 'Filtered_Records');
-                    const baseName = currentFileName ? currentFileName.replace(/\.[^.]+$/, '') : 'doctor_dashboard';
-                    XLSX.writeFile(workbook, baseName + '_filtered.xlsx');
-                });
+                const worksheet = XLSX.utils.json_to_sheet(projectedRows, { header: exportHeaders });
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, 'Filtered_Records');
+                const baseName = currentFileName ? currentFileName.replace(/\.[^.]+$/, '') : 'doctor_dashboard';
+                XLSX.writeFile(workbook, baseName + '_filtered.xlsx');
+            });
         }
 
-        function updateAnalyticsFromTable() {
-            const filteredRows = dataTableInstance
-                ? dataTableInstance.rows({ search: 'applied' }).data().toArray()
-                : currentData;
+        // --- KPI & CHART ANALYTICS --- //
+        function updateKPIs(filteredRows) {
+            const total = currentData.length;
+            const filteredCount = filteredRows.length;
+            const pct = total > 0 ? ((filteredCount / total) * 100).toFixed(1) : '0.0';
+            $('#totalCount').text(filteredCount.toLocaleString());
+            $('#kpiTotalSub').text('of ' + total.toLocaleString() + ' total (' + pct + '%)');
 
-            $('#totalCount').text(filteredRows.length);
-            updateChart(specialtyChart, aggregate(filteredRows, activeFields.specialty), 'Doctors by Specialty');
-            updateChart(classChart, aggregate(filteredRows, activeFields.cls), 'Doctors by Class');
-            updateChart(townChart, aggregate(filteredRows, activeFields.town), 'Doctors by Town Place');
+            // KPI 2: Status / Primary status breakdown
+            const statusField = filterSlots[2].field || findFieldName(currentFields, ['Dr Status', 'Status', 'DR Status']);
+            if (statusField && filteredCount > 0) {
+                let activeCount = 0;
+                const valCounts = {};
+                filteredRows.forEach(r => {
+                    const v = String(normalizeCellValue(r[statusField]));
+                    if (v !== '') {
+                        valCounts[v] = (valCounts[v] || 0) + 1;
+                        if (v.toUpperCase() === 'ACTIVE') activeCount++;
+                    }
+                });
+                if (activeCount > 0 || Object.keys(valCounts).some(k => k.toUpperCase() === 'INACTIVE')) {
+                    const activePct = ((activeCount / filteredCount) * 100).toFixed(1);
+                    $('#kpiStatusLabel').text('Active (' + statusField + ')');
+                    $('#kpiStatusValue').text(activeCount.toLocaleString());
+                    $('#kpiStatusSub').text(activePct + '% of filtered rows');
+                } else {
+                    const topEntry = Object.entries(valCounts).sort((a, b) => b[1] - a[1])[0];
+                    $('#kpiStatusLabel').text('Top ' + statusField);
+                    $('#kpiStatusValue').text(topEntry ? topEntry[1].toLocaleString() : '0');
+                    $('#kpiStatusSub').text(topEntry ? topEntry[0] : 'All blank');
+                }
+            } else {
+                $('#kpiStatusLabel').text('Status');
+                $('#kpiStatusValue').text('—');
+                $('#kpiStatusSub').text(statusField ? 'No matching rows' : 'No status column');
+            }
         }
 
         function aggregate(data, key) {
@@ -535,44 +875,671 @@
                 .reduce((obj, [k, v]) => { obj[k] = v; return obj; }, {});
         }
 
-        function makeChartOptions(titleText, showLegend) {
-            return {
+        const barValueLabelsPlugin = {
+            id: 'barValueLabels',
+            afterDatasetsDraw: function(chart) {
+                if (chart.config.type !== 'bar') return;
+                const ctx = chart.ctx;
+                const meta = chart.getDatasetMeta(0);
+                if (!meta || !meta.data) return;
+
+                ctx.save();
+                ctx.font = 'bold 11px "Segoe UI", Tahoma, Geneva, Verdana, sans-serif';
+                ctx.fillStyle = '#1F497D';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+
+                meta.data.forEach(function(bar, index) {
+                    const value = chart.data.datasets[0].data[index];
+                    if (value !== null && value !== undefined && !bar.hidden) {
+                        ctx.fillText(Number(value).toLocaleString(), bar.x, bar.y - 4);
+                    }
+                });
+                ctx.restore();
+            }
+        };
+
+        function makeChartOptions(slot) {
+            const options = {
                 responsive: true,
                 maintainAspectRatio: false,
+                onHover: function(event, elements) {
+                    if (event && event.native && event.native.target) {
+                        event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+                    }
+                },
+                onClick: function(event, elements, chart) {
+                    if (!elements.length || !slot.field) return;
+                    const clickedLabel = chart.data.labels[elements[0].index];
+                    const targetVal = clickedLabel === 'Unknown' ? EMPTY_TOKEN : clickedLabel;
+                    const activeVal = getActiveColumnFilterValue(slot.field);
+                    const nextVal = activeVal === targetVal ? '' : targetVal;
+                    applyColumnFilter(slot.field, nextVal, true);
+                },
                 plugins: {
-                    legend: showLegend ? { display: true, position: 'right' } : { display: false },
-                    title: { display: true, text: titleText }
+                    legend: slot.showLegend ? { display: true, position: 'right' } : { display: false },
+                    title: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            footer: function() { return 'Click to filter table'; }
+                        }
+                    }
                 }
             };
+
+            if (slot.type === 'bar') {
+                options.layout = { padding: { top: 22 } };
+                options.scales = {
+                    y: {
+                        beginAtZero: true,
+                        grace: '12%',
+                        ticks: { precision: 0 }
+                    }
+                };
+            }
+
+            return options;
         }
 
         function initCharts() {
-            if (specialtyChart) specialtyChart.destroy();
-            if (classChart) classChart.destroy();
-            if (townChart) townChart.destroy();
+            chartSlots.forEach(slot => {
+                if (slot.instance) slot.instance.destroy();
 
-            specialtyChart = new Chart(document.getElementById('specialtyChart'), {
-                type: 'bar',
-                data: { labels: [], datasets: [{ backgroundColor: '#4F81BD', data: [] }] },
-                options: makeChartOptions('Top Specialties', false)
-            });
-            classChart = new Chart(document.getElementById('classChart'), {
-                type: 'doughnut',
-                data: { labels: [], datasets: [{ backgroundColor: ['#4F81BD', '#C0504D', '#9BBB59', '#8064A2'], data: [] }] },
-                options: makeChartOptions('Classification', true)
-            });
-            townChart = new Chart(document.getElementById('townChart'), {
-                type: 'bar',
-                data: { labels: [], datasets: [{ backgroundColor: '#9BBB59', data: [] }] },
-                options: makeChartOptions('Top Town Places', false)
+                populateFieldPicker($(slot.fieldEl), currentFields, slot.field, null);
+                $(slot.fieldEl).off('change').on('change', function() {
+                    slot.field = $(this).val();
+                    updateAnalyticsFromTable();
+                });
+
+                $(slot.chipEl).off('click').on('click', function() {
+                    if (slot.field) applyColumnFilter(slot.field, '', true);
+                });
+
+                slot.instance = new Chart(document.getElementById(slot.canvasEl), {
+                    type: slot.type,
+                    data: {
+                        labels: [],
+                        datasets: [{ backgroundColor: slot.color, data: [] }]
+                    },
+                    options: makeChartOptions(slot),
+                    plugins: slot.type === 'bar' ? [barValueLabelsPlugin] : []
+                });
             });
         }
 
-        function updateChart(c, d, l) {
-            c.data.labels = Object.keys(d);
-            c.data.datasets[0].data = Object.values(d);
-            c.data.datasets[0].label = l;
-            c.update();
+        function updateAnalyticsFromTable() {
+            const filteredRows = dataTableInstance
+                ? dataTableInstance.rows({ search: 'applied' }).data().toArray()
+                : currentData;
+
+            updateKPIs(filteredRows);
+            renderSegmentationSummary(filteredRows);
+            renderTerritorySegmentation(filteredRows);
+
+            chartSlots.forEach(slot => {
+                const agg = aggregate(filteredRows, slot.field);
+                const chart = slot.instance;
+                $(slot.titleEl).text(slot.titlePrefix + (slot.field || 'Category'));
+
+                const activeVal = getActiveColumnFilterValue(slot.field);
+                const $chip = $(slot.chipEl);
+                if (activeVal) {
+                    const chipLabel = activeVal === EMPTY_TOKEN ? 'Unknown' : activeVal;
+                    $chip.text(chipLabel + ' ×').show();
+                } else {
+                    $chip.hide();
+                }
+
+                chart.data.labels = Object.keys(agg);
+                chart.data.datasets[0].data = Object.values(agg);
+                chart.data.datasets[0].label = slot.field || 'Count';
+                chart.update();
+            });
+        }
+
+        // --- TERRITORY & ACTIVITY SEGMENTATION MATRIX --- //
+        let lastSegmentationExport = null;
+        let lastTerritorySegExport = null;
+        const terrSegTargets = { rhe: 6, pmr: 4, ort: 65, cp: 35 };
+
+        function getScopedRows(scope, filteredRows) {
+            const statusCol = findFieldName(currentFields, ['Dr Status', 'Status', 'DR Status']);
+            if (scope === 'all') return currentData;
+            if (scope === 'active') {
+                return statusCol
+                    ? currentData.filter(r => String(normalizeCellValue(r[statusCol])).toUpperCase() === 'ACTIVE')
+                    : currentData;
+            }
+            return filteredRows;
+        }
+
+        function exportMatrixWorkbook(exportState, sheetName, fileSuffix) {
+            if (!exportState || !exportState.aoa || exportState.aoa.length <= 2) {
+                alert('No summary rows to export.');
+                return;
+            }
+            const ws = XLSX.utils.aoa_to_sheet(exportState.aoa);
+            ws['!merges'] = exportState.merges;
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, sheetName);
+            const baseName = currentFileName ? currentFileName.replace(/\.[^.]+$/, '') : 'doctor_dashboard';
+            XLSX.writeFile(wb, baseName + fileSuffix);
+        }
+
+        function initSegmentationControls() {
+            const defaultPlace = findFieldName(currentFields, ['ClinicCity', 'Patch Of Doctor', 'SAP HQ NAME', 'City', 'Place']) || currentFields[0];
+            populateFieldPicker($('#segPlaceCol'), currentFields, defaultPlace, null);
+
+            const statusCol = findFieldName(currentFields, ['Dr Status', 'Status', 'DR Status']);
+            const hasActive = statusCol && currentData.some(r => String(normalizeCellValue(r[statusCol])).toUpperCase() === 'ACTIVE');
+            const defaultScope = hasActive ? 'active' : 'filtered';
+            $('#segScopeSelect').val(defaultScope);
+            $('#terrSegScope').val(defaultScope);
+
+            function currentFiltered() {
+                return dataTableInstance
+                    ? dataTableInstance.rows({ search: 'applied' }).data().toArray()
+                    : currentData;
+            }
+
+            $('#segScopeSelect, #segPlaceCol, #segHideZeros').off('change').on('change', function() {
+                renderSegmentationSummary(currentFiltered());
+            });
+
+            $('#terrSegScope, #terrSegShowTarget').off('change').on('change', function() {
+                renderTerritorySegmentation(currentFiltered());
+            });
+
+            $('#exportSegExcelBtn').off('click').on('click', function() {
+                exportMatrixWorkbook(lastSegmentationExport, 'Segmentation_Summary', '_segmentation_summary.xlsx');
+            });
+
+            $('#exportTerrSegBtn').off('click').on('click', function() {
+                exportMatrixWorkbook(lastTerritorySegExport, 'Territory_Segmentation', '_territory_segmentation.xlsx');
+            });
+        }
+
+        function extractRowMetrics(row, classCol, specCol, mdlCol) {
+            const delta = createEmptyCounts();
+            delta.totalDr = 1;
+
+            const clsVal = classCol ? String(normalizeCellValue(row[classCol])).toUpperCase() : '';
+            if (clsVal === 'SUPER CORE') {
+                delta.superCore = 1;
+                delta.freqTotal = 1;
+            } else if (clsVal === 'CORE') {
+                delta.core = 1;
+                delta.freqTotal = 1;
+            }
+
+            const specVal = specCol ? String(normalizeCellValue(row[specCol])).toUpperCase() : '';
+            if (specVal === 'RHE') delta.rhe = 1;
+            else if (specVal === 'PMR') delta.pmr = 1;
+            else if (specVal === 'ORTHO' || specVal === 'ORT') delta.ort = 1;
+            else if (specVal === 'CP') delta.cp = 1;
+            else if (specVal !== '') delta.otherSpec = 1;
+            delta.specTotal = 1;
+
+            const mdlVal = mdlCol ? parseNumericValue(row[mdlCol]) : NaN;
+            if (!isNaN(mdlVal)) {
+                if (mdlVal >= 1 && mdlVal <= 20) delta.b1 = 1;
+                else if (mdlVal >= 21 && mdlVal <= 40) delta.b2 = 1;
+                else if (mdlVal >= 41 && mdlVal <= 60) delta.b3 = 1;
+                else if (mdlVal >= 61) delta.b4 = 1;
+                if (mdlVal >= 1) delta.actTotal = 1;
+            }
+            return delta;
+        }
+
+        function createEmptyCounts() {
+            return {
+                totalDr: 0,
+                superCore: 0,
+                core: 0,
+                freqTotal: 0,
+                rhe: 0,
+                pmr: 0,
+                ort: 0,
+                cp: 0,
+                otherSpec: 0,
+                specTotal: 0,
+                b1: 0,
+                b2: 0,
+                b3: 0,
+                b4: 0,
+                actTotal: 0
+            };
+        }
+
+        function accumulateCounts(target, source) {
+            Object.keys(target).forEach(k => { target[k] += source[k]; });
+        }
+
+        function formatTownType(rawTown) {
+            const t = String(normalizeCellValue(rawTown)).toUpperCase();
+            if (t === 'EX-HQ') return 'EX';
+            if (t === '') return 'Blank';
+            return t;
+        }
+
+        function townSortRank(townType) {
+            if (townType === 'HQ') return 0;
+            if (townType === 'EX') return 1;
+            if (townType === 'OS') return 2;
+            return 3;
+        }
+
+        function renderSegmentationSummary(filteredRows) {
+            const $table = $('#segmentationTable').empty();
+            const $note = $('#segNote').hide().text('');
+            lastSegmentationExport = null;
+
+            const sourceRows = getScopedRows($('#segScopeSelect').val(), filteredRows);
+
+            const terrCol = findFieldName(currentFields, ['Territory', 'TERRITORY']);
+            const placeCol = $('#segPlaceCol').val() || findFieldName(currentFields, ['ClinicCity', 'Patch Of Doctor', 'SAP HQ NAME']);
+            const townCol = findFieldName(currentFields, ['Town Place', 'TownPlace', 'Town']);
+            const distCol = findFieldName(currentFields, ['Distance', 'Distance (Km)', 'KM']);
+            const classCol = findFieldName(currentFields, ['Class']);
+            const specCol = findFieldName(currentFields, ['Specialty as per Qualification', 'Specialty']);
+            const mdlCol = findFieldName(currentFields, ['MDL Number', 'MDL', 'MDL_Number']);
+            const stockistCol = findFieldName(currentFields, ['Associated Stockist', 'Stockist']);
+            const salesCol = findFieldName(currentFields, ['Avg Sales', 'Sales', 'Average Sales']);
+            const areaCol = findFieldName(currentFields, ['Area', 'BDM']);
+
+            if (!terrCol) {
+                $note.text('No "Territory" column found in this sheet — showing combined summary across all rows.').show();
+            }
+
+            if (sourceRows.length === 0) {
+                $note.text('No rows available for the selected scope.').show();
+                return;
+            }
+
+            const hideZeroDetails = $('#segHideZeros').is(':checked');
+            const terrMap = new Map();
+            const grand = createEmptyCounts();
+            const grandStockists = new Set();
+            let grandSalesSum = 0;
+            let grandSalesCount = 0;
+            let maxMdlSeen = 0;
+            const areaNames = new Set();
+
+            sourceRows.forEach(row => {
+                const terrName = terrCol ? (String(normalizeCellValue(row[terrCol])) || 'Unassigned') : 'All Records';
+                const rawPlace = placeCol ? String(normalizeCellValue(row[placeCol])) : '';
+                const placeDisplay = rawPlace === '' ? '' : rawPlace.toUpperCase();
+                const townType = townCol ? formatTownType(row[townCol]) : '';
+                const placeKey = placeDisplay + '||' + townType;
+
+                if (areaCol) {
+                    const a = String(normalizeCellValue(row[areaCol]));
+                    if (a) areaNames.add(a);
+                }
+
+                if (!terrMap.has(terrName)) {
+                    terrMap.set(terrName, {
+                        places: new Map(),
+                        totals: createEmptyCounts(),
+                        stockists: new Set(),
+                        salesSum: 0,
+                        salesCount: 0
+                    });
+                }
+                const tEntry = terrMap.get(terrName);
+
+                if (!tEntry.places.has(placeKey)) {
+                    tEntry.places.set(placeKey, {
+                        place: placeDisplay,
+                        townType: townType,
+                        distance: townType === 'HQ' ? '0' : '',
+                        counts: createEmptyCounts()
+                    });
+                }
+                const pEntry = tEntry.places.get(placeKey);
+
+                if (distCol) {
+                    const dVal = String(normalizeCellValue(row[distCol]));
+                    if (dVal !== '' && pEntry.distance === '') pEntry.distance = dVal;
+                }
+
+                const delta = extractRowMetrics(row, classCol, specCol, mdlCol);
+                const mdlVal = mdlCol ? parseNumericValue(row[mdlCol]) : NaN;
+                if (!isNaN(mdlVal) && mdlVal > maxMdlSeen) maxMdlSeen = mdlVal;
+
+                if (stockistCol) {
+                    const rawStock = String(normalizeCellValue(row[stockistCol]));
+                    if (rawStock !== '') {
+                        rawStock.split('|').map(s => s.trim()).filter(Boolean).forEach(s => {
+                            tEntry.stockists.add(s);
+                            grandStockists.add(s);
+                        });
+                    }
+                }
+
+                if (salesCol) {
+                    const sVal = parseNumericValue(row[salesCol]);
+                    if (!isNaN(sVal)) {
+                        tEntry.salesSum += sVal;
+                        tEntry.salesCount++;
+                        grandSalesSum += sVal;
+                        grandSalesCount++;
+                    }
+                }
+
+                accumulateCounts(pEntry.counts, delta);
+                accumulateCounts(tEntry.totals, delta);
+                accumulateCounts(grand, delta);
+            });
+
+            const includeOtherSpec = grand.otherSpec > 0;
+            const highBucketLabel = maxMdlSeen > 110 ? '61+' : '61-110';
+            const specColCount = includeOtherSpec ? 6 : 5;
+
+            const $thead = $('<thead>');
+            const $r1 = $('<tr>');
+            const $r2 = $('<tr>');
+
+            $r1.append(
+                $('<th class="seg-th-blue" rowspan="2">').text('Hq Wise/Place'),
+                $('<th class="seg-th-blue" rowspan="2">').text('Town Type'),
+                $('<th class="seg-th-blue" rowspan="2">').text('Distance'),
+                $('<th class="seg-th-blue" rowspan="2">').text('Total Dr'),
+                $('<th class="seg-th-yellow" colspan="3">').text('Frequency Segmentation'),
+                $('<th class="seg-th-blue">').attr('colspan', specColCount).text('Territory Dr Split'),
+                $('<th class="seg-th-yellow" colspan="5">').text('Activity Dr Split'),
+                $('<th class="seg-th-green" rowspan="2">').text('No. Stockist'),
+                $('<th class="seg-th-green" rowspan="2">').text('Avg Sales')
+            );
+
+            $r2.append(
+                $('<th class="seg-th-gold">').text('Super Core'),
+                $('<th class="seg-th-gold">').text('Core'),
+                $('<th class="seg-th-gold">').text('Total'),
+                $('<th class="seg-th-gold">').text('RHE'),
+                $('<th class="seg-th-gold">').text('PMR'),
+                $('<th class="seg-th-gold">').text('ORT'),
+                $('<th class="seg-th-gold">').text('CP')
+            );
+            if (includeOtherSpec) {
+                $r2.append($('<th class="seg-th-gold">').text('Other'));
+            }
+            $r2.append(
+                $('<th class="seg-th-gold">').text('Total'),
+                $('<th class="seg-th-sky">').text('1-20'),
+                $('<th class="seg-th-sky">').text('21-40'),
+                $('<th class="seg-th-sky">').text('41-60'),
+                $('<th class="seg-th-sky">').text(highBucketLabel),
+                $('<th class="seg-th-sky">').text('Total')
+            );
+
+            $thead.append($r1, $r2);
+            $table.append($thead);
+
+            const exportAoa = [];
+            const headerRow1 = ['Hq Wise/Place', 'Town Type', 'Distance', 'Total Dr', 'Frequency Segmentation', '', '', 'Territory Dr Split'];
+            for (let i = 1; i < specColCount; i++) headerRow1.push('');
+            headerRow1.push('Activity Dr Split', '', '', '', '', 'No. Stockist', 'Avg Sales');
+
+            const headerRow2 = ['', '', '', '', 'Super Core', 'Core', 'Total', 'RHE', 'PMR', 'ORT', 'CP'];
+            if (includeOtherSpec) headerRow2.push('Other');
+            headerRow2.push('Total', '1-20', '21-40', '41-60', highBucketLabel, 'Total', '', '');
+            exportAoa.push(headerRow1, headerRow2);
+
+            const totalCols = headerRow2.length;
+            const specStartCol = 7;
+            const actStartCol = specStartCol + specColCount;
+            const merges = [
+                { s: { r: 0, c: 0 }, e: { r: 1, c: 0 } },
+                { s: { r: 0, c: 1 }, e: { r: 1, c: 1 } },
+                { s: { r: 0, c: 2 }, e: { r: 1, c: 2 } },
+                { s: { r: 0, c: 3 }, e: { r: 1, c: 3 } },
+                { s: { r: 0, c: 4 }, e: { r: 0, c: 6 } },
+                { s: { r: 0, c: specStartCol }, e: { r: 0, c: specStartCol + specColCount - 1 } },
+                { s: { r: 0, c: actStartCol }, e: { r: 0, c: actStartCol + 4 } },
+                { s: { r: 0, c: totalCols - 2 }, e: { r: 1, c: totalCols - 2 } },
+                { s: { r: 0, c: totalCols - 1 }, e: { r: 1, c: totalCols - 1 } }
+            ];
+
+            function cellText(val, isSummary, isTotalCol) {
+                if (val === 0 && !isSummary && !isTotalCol && hideZeroDetails) return '';
+                return val;
+            }
+
+            function appendMatrixRow($tbody, label, townType, dist, counts, stockistVal, avgSalesVal, rowClass, isSummary) {
+                const $tr = $('<tr>');
+                if (rowClass) $tr.addClass(rowClass);
+
+                const values = [
+                    label,
+                    townType,
+                    dist,
+                    cellText(counts.totalDr, isSummary, true),
+                    cellText(counts.superCore, isSummary, false),
+                    cellText(counts.core, isSummary, false),
+                    cellText(counts.freqTotal, isSummary, true),
+                    cellText(counts.rhe, isSummary, false),
+                    cellText(counts.pmr, isSummary, false),
+                    cellText(counts.ort, isSummary, false),
+                    cellText(counts.cp, isSummary, false)
+                ];
+                if (includeOtherSpec) {
+                    values.push(cellText(counts.otherSpec, isSummary, false));
+                }
+                values.push(
+                    cellText(counts.specTotal, isSummary, true),
+                    cellText(counts.b1, isSummary, false),
+                    cellText(counts.b2, isSummary, false),
+                    cellText(counts.b3, isSummary, false),
+                    cellText(counts.b4, isSummary, false),
+                    cellText(counts.actTotal, isSummary, true),
+                    stockistVal,
+                    avgSalesVal
+                );
+
+                values.forEach(v => {
+                    $tr.append($('<td>').text(v === '' ? '' : String(v)));
+                });
+                $tbody.append($tr);
+                exportAoa.push(values);
+            }
+
+            const $tbody = $('<tbody>');
+            const sortedTerritories = Array.from(terrMap.keys()).sort(naturalCollator.compare);
+
+            sortedTerritories.forEach(terrName => {
+                const tEntry = terrMap.get(terrName);
+                const sortedPlaces = Array.from(tEntry.places.values()).sort((a, b) => {
+                    const rankDiff = townSortRank(a.townType) - townSortRank(b.townType);
+                    if (rankDiff !== 0) return rankDiff;
+                    return naturalCollator.compare(a.place, b.place);
+                });
+
+                sortedPlaces.forEach(p => {
+                    appendMatrixRow($tbody, p.place, p.townType, p.distance, p.counts, '', '', 'seg-row-detail', false);
+                });
+
+                const avgSalesStr = tEntry.salesCount > 0 ? (tEntry.salesSum / tEntry.salesCount).toFixed(2) : '0.00';
+                appendMatrixRow($tbody, terrName, '', '', tEntry.totals, tEntry.stockists.size, avgSalesStr, 'seg-row-subtotal', true);
+            });
+
+            const grandLabel = areaNames.size === 1 ? 'BDM - ' + Array.from(areaNames)[0] : 'BDM Total';
+            const grandAvgSales = grandSalesCount > 0 ? (grandSalesSum / grandSalesCount).toFixed(2) : '0.00';
+            appendMatrixRow($tbody, grandLabel, '', '', grand, grandStockists.size, grandAvgSales, 'seg-row-grand', true);
+
+            $table.append($tbody);
+            lastSegmentationExport = { aoa: exportAoa, merges: merges };
+        }
+
+        function renderTerritorySegmentation(filteredRows) {
+            const $table = $('#territorySegTable').empty();
+            const $note = $('#terrSegNote').hide().text('');
+            lastTerritorySegExport = null;
+
+            const sourceRows = getScopedRows($('#terrSegScope').val(), filteredRows);
+            if (sourceRows.length === 0) {
+                $note.text('No rows available for the selected scope.').show();
+                return;
+            }
+
+            const zoneCol = findFieldName(currentFields, ['Zone', 'ZONE']);
+            const regionCol = findFieldName(currentFields, ['Region', 'REGION']);
+            const areaCol = findFieldName(currentFields, ['Area', 'AREA', 'BDM']);
+            const terrCol = findFieldName(currentFields, ['Territory', 'TERRITORY']);
+            const classCol = findFieldName(currentFields, ['Class']);
+            const specCol = findFieldName(currentFields, ['Specialty as per Qualification', 'Specialty']);
+            const mdlCol = findFieldName(currentFields, ['MDL Number', 'MDL', 'MDL_Number']);
+
+            const groupMap = new Map();
+            const grand = createEmptyCounts();
+            const areaNames = new Set();
+
+            sourceRows.forEach(row => {
+                const zone = zoneCol ? (String(normalizeCellValue(row[zoneCol])) || '—') : '—';
+                const region = regionCol ? (String(normalizeCellValue(row[regionCol])) || '—') : '—';
+                const area = areaCol ? (String(normalizeCellValue(row[areaCol])) || '—') : '—';
+                const terr = terrCol ? (String(normalizeCellValue(row[terrCol])) || 'Unassigned') : 'All Records';
+                if (area !== '—') areaNames.add(area);
+
+                const key = zone + '||' + region + '||' + area + '||' + terr;
+                if (!groupMap.has(key)) {
+                    groupMap.set(key, { zone, region, area, terr, counts: createEmptyCounts() });
+                }
+                const delta = extractRowMetrics(row, classCol, specCol, mdlCol);
+                accumulateCounts(groupMap.get(key).counts, delta);
+                accumulateCounts(grand, delta);
+            });
+
+            const includeOther = grand.otherSpec > 0;
+            const specColCount = includeOther ? 6 : 5;
+            const showTarget = $('#terrSegShowTarget').is(':checked');
+            const topRowSpan = showTarget ? 3 : 2;
+            const freqSubSpan = showTarget ? 2 : 1;
+
+            const $thead = $('<thead>');
+            const $r1 = $('<tr>').append(
+                $('<th class="seg-th-lavender">').attr('rowspan', topRowSpan).text('Zone'),
+                $('<th class="seg-th-lavender">').attr('rowspan', topRowSpan).text('Region'),
+                $('<th class="seg-th-lavender">').attr('rowspan', topRowSpan).text('Area'),
+                $('<th class="seg-th-lavender">').attr('rowspan', topRowSpan).text('Territory'),
+                $('<th class="seg-th-lavender" colspan="3">').text('Visit Frequency Segmentation'),
+                $('<th class="seg-th-yellow">').attr('colspan', specColCount).text('Dr Segmentation')
+            );
+
+            const $r2 = $('<tr>').append(
+                $('<th class="seg-th-lavender">').attr('rowspan', freqSubSpan).text('Super Core'),
+                $('<th class="seg-th-lavender">').attr('rowspan', freqSubSpan).text('Core'),
+                $('<th class="seg-th-lavender">').attr('rowspan', freqSubSpan).text('Total'),
+                $('<th class="seg-th-yellow">').text('RHE'),
+                $('<th class="seg-th-yellow">').text('PMR'),
+                $('<th class="seg-th-yellow">').text('ORT'),
+                $('<th class="seg-th-yellow">').text('CP')
+            );
+            if (includeOther) $r2.append($('<th class="seg-th-yellow">').text('Other'));
+            $r2.append($('<th class="seg-th-yellow">').text('TOTAL'));
+
+            $thead.append($r1, $r2);
+
+            const targetTotal = terrSegTargets.rhe + terrSegTargets.pmr + terrSegTargets.ort + terrSegTargets.cp;
+            let $targetTotalTh = null;
+            if (showTarget) {
+                const $r3 = $('<tr>');
+                function makeTargetInput(key) {
+                    return $('<input type="number" min="0" class="seg-target-input">')
+                        .attr('aria-label', key.toUpperCase() + ' target')
+                        .val(terrSegTargets[key])
+                        .on('input change', function() {
+                            const val = parseInt($(this).val(), 10);
+                            terrSegTargets[key] = isNaN(val) || val < 0 ? 0 : val;
+                            const sum = terrSegTargets.rhe + terrSegTargets.pmr + terrSegTargets.ort + terrSegTargets.cp;
+                            if ($targetTotalTh) $targetTotalTh.text(sum);
+                            if (lastTerritorySegExport && lastTerritorySegExport.aoa[2]) {
+                                lastTerritorySegExport.aoa[2][7] = terrSegTargets.rhe;
+                                lastTerritorySegExport.aoa[2][8] = terrSegTargets.pmr;
+                                lastTerritorySegExport.aoa[2][9] = terrSegTargets.ort;
+                                lastTerritorySegExport.aoa[2][10] = terrSegTargets.cp;
+                                lastTerritorySegExport.aoa[2][lastTerritorySegExport.aoa[2].length - 1] = sum;
+                            }
+                        });
+                }
+                $r3.append(
+                    $('<th class="seg-th-yellow">').append(makeTargetInput('rhe')),
+                    $('<th class="seg-th-yellow">').append(makeTargetInput('pmr')),
+                    $('<th class="seg-th-yellow">').append(makeTargetInput('ort')),
+                    $('<th class="seg-th-yellow">').append(makeTargetInput('cp'))
+                );
+                if (includeOther) $r3.append($('<th class="seg-th-yellow">').text('0'));
+                $targetTotalTh = $('<th class="seg-th-yellow">').text(targetTotal);
+                $r3.append($targetTotalTh);
+                $thead.append($r3);
+            }
+
+            $table.append($thead);
+
+            const exportAoa = [];
+            const header1 = ['Zone', 'Region', 'Area', 'Territory', 'Visit Frequency Segmentation', '', '', 'Dr Segmentation'];
+            for (let i = 1; i < specColCount; i++) header1.push('');
+            const header2 = ['', '', '', '', 'Super Core', 'Core', 'Total', 'RHE', 'PMR', 'ORT', 'CP'];
+            if (includeOther) header2.push('Other');
+            header2.push('TOTAL');
+            exportAoa.push(header1, header2);
+
+            const merges = [
+                { s: { r: 0, c: 0 }, e: { r: topRowSpan - 1, c: 0 } },
+                { s: { r: 0, c: 1 }, e: { r: topRowSpan - 1, c: 1 } },
+                { s: { r: 0, c: 2 }, e: { r: topRowSpan - 1, c: 2 } },
+                { s: { r: 0, c: 3 }, e: { r: topRowSpan - 1, c: 3 } },
+                { s: { r: 0, c: 4 }, e: { r: 0, c: 6 } },
+                { s: { r: 0, c: 7 }, e: { r: 0, c: 7 + specColCount - 1 } }
+            ];
+
+            if (showTarget) {
+                merges.push(
+                    { s: { r: 1, c: 4 }, e: { r: 2, c: 4 } },
+                    { s: { r: 1, c: 5 }, e: { r: 2, c: 5 } },
+                    { s: { r: 1, c: 6 }, e: { r: 2, c: 6 } }
+                );
+                const header3 = ['', '', '', '', '', '', '', terrSegTargets.rhe, terrSegTargets.pmr, terrSegTargets.ort, terrSegTargets.cp];
+                if (includeOther) header3.push(0);
+                header3.push(targetTotal);
+                exportAoa.push(header3);
+            }
+
+            const $tbody = $('<tbody>');
+            const sortedGroups = Array.from(groupMap.values()).sort((a, b) =>
+                naturalCollator.compare(a.zone, b.zone) ||
+                naturalCollator.compare(a.region, b.region) ||
+                naturalCollator.compare(a.area, b.area) ||
+                naturalCollator.compare(a.terr, b.terr)
+            );
+
+            sortedGroups.forEach(g => {
+                const c = g.counts;
+                const rowVals = [g.zone, g.region, g.area, g.terr, c.superCore, c.core, c.freqTotal, c.rhe, c.pmr, c.ort, c.cp];
+                if (includeOther) rowVals.push(c.otherSpec);
+                rowVals.push(c.specTotal);
+
+                const $tr = $('<tr>');
+                rowVals.forEach(v => $tr.append($('<td>').text(String(v))));
+                $tbody.append($tr);
+                exportAoa.push(rowVals);
+            });
+
+            const bdmLabel = areaNames.size === 1 ? 'BDM - ' + Array.from(areaNames)[0] : 'BDM-';
+            const $bdmTr = $('<tr class="seg-row-bdm">').append($('<td colspan="4">').text(bdmLabel));
+            const bdmCounts = [grand.superCore, grand.core, grand.freqTotal, grand.rhe, grand.pmr, grand.ort, grand.cp];
+            if (includeOther) bdmCounts.push(grand.otherSpec);
+            bdmCounts.push(grand.specTotal);
+            bdmCounts.forEach(v => $bdmTr.append($('<td>').text(String(v))));
+            $tbody.append($bdmTr);
+
+            const bdmExportRow = [bdmLabel, '', '', ''].concat(bdmCounts);
+            const bdmRowIdx = exportAoa.length;
+            exportAoa.push(bdmExportRow);
+            merges.push({ s: { r: bdmRowIdx, c: 0 }, e: { r: bdmRowIdx, c: 3 } });
+
+            $table.append($tbody);
+            lastTerritorySegExport = { aoa: exportAoa, merges: merges };
         }
 
         // --- TABLE LOGIC --- //
@@ -663,18 +1630,7 @@
                         $sel.appendTo($scrollHeadFilters.eq(colIdx))
                             .on('click', function(e) { e.stopPropagation(); })
                             .on('change', function () {
-                                const rawVal = $(this).val();
-                                if (rawVal === EMPTY_TOKEN) {
-                                    col.search('^$', true, false).draw();
-                                } else {
-                                    const escaped = $.fn.dataTable.util.escapeRegex(rawVal);
-                                    col.search(escaped ? '^' + escaped + '$' : '', true, false).draw();
-                                }
-
-                                const globalSyncVal = rawVal === '' ? 'All' : rawVal;
-                                if (colName === activeFields.territory) $('#globalTerritoryFilter').val(globalSyncVal);
-                                if (colName === activeFields.town) $('#globalTownFilter').val(globalSyncVal);
-                                if (colName === activeFields.status) $('#globalStatusFilter').val(globalSyncVal);
+                                applyColumnFilter(colName, $(this).val(), true);
                             });
                     });
                 }
