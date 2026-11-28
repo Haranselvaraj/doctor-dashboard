@@ -15,12 +15,13 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
     <style>
+        html, body { box-sizing: border-box; max-width: 100%; overflow-x: hidden; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background-color: #f4f7f6; margin: 0; }
         h2 { color: #333; text-align: center; margin-bottom: 20px; }
 
         .upload-container { background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); margin: 0 auto 20px auto; max-width: 1600px; box-sizing: border-box; text-align: center; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; border: 2px dashed #c8d6e5; transition: border-color 0.2s, background-color 0.2s; }
         .upload-container.drag-over { border-color: #4F81BD; background-color: #f0f6fc; }
-        #fileInput { padding: 8px; border: 1px solid #ccc; border-radius: 4px; background: #fafafa; }
+        #fileInput { padding: 8px; border: 1px solid #ccc; border-radius: 4px; background: #fafafa; max-width: 100%; box-sizing: border-box; }
         .sheet-group { display: none; align-items: center; gap: 6px; }
         .sheet-group label { font-size: 13px; font-weight: 600; color: #333; }
         .sheet-group select { padding: 8px; border-radius: 4px; border: 1px solid #ccc; }
@@ -34,7 +35,7 @@
         /* Analytics Section */
         .analytics-panel { display: flex; flex-direction: column; gap: 16px; }
         .filter-section { background: white; padding: 18px 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; justify-content: space-between; }
-        .filter-controls { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; flex: 1; }
+        .filter-controls { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; flex: 1; min-width: 0; max-width: 100%; }
         .filter-group { display: flex; flex-direction: column; gap: 5px; min-width: 155px; }
         .filter-col-picker { font-size: 11px; font-weight: 700; color: #1F497D; border: 1px solid #d7e2ee; background: #f4f8fc; border-radius: 4px; padding: 3px 6px; cursor: pointer; max-width: 185px; }
         .filter-group select.filter-val-select, .filter-group input { padding: 8px; border-radius: 4px; border: 1px solid #ccc; min-width: 145px; box-sizing: border-box; }
@@ -96,16 +97,47 @@
         .seg-th-sky { background-color: #b8cce4; color: #000; font-weight: 700; }
         .seg-th-green { background-color: #c4d79b; color: #000; font-weight: 700; }
         .seg-th-lavender { background-color: #d9e1f2; color: #000; font-weight: 700; }
-        .seg-row-detail td:first-child { text-align: left; }
+        .seg-row-detail td:first-child { text-align: left; background-color: #fff; }
         .seg-row-subtotal { background-color: #f3f6fa; font-weight: 700; }
-        .seg-row-subtotal td:first-child { text-align: left; }
+        .seg-row-subtotal td:first-child { text-align: left; background-color: #f3f6fa; }
         .seg-row-grand { background-color: #e9eff7; font-weight: 700; border-top: 2px solid #000; border-bottom: 2px solid #000; }
-        .seg-row-grand td:first-child { text-align: left; }
+        .seg-row-grand td:first-child { text-align: left; background-color: #e9eff7; }
         .seg-row-bdm { background-color: #8ea9db; color: #000; font-weight: 700; border-top: 2px solid #000; border-bottom: 2px solid #000; }
         .seg-target-input { width: 44px; text-align: center; font-weight: 700; font-size: 12px; border: 1px solid #d4b800; background: #fffb99; border-radius: 3px; padding: 1px 2px; }
         .seg-note { font-size: 12px; color: #666; }
 
+        #segmentationTable thead tr:first-child th:first-child,
+        #segmentationTable tbody td:first-child { position: sticky; left: 0; z-index: 2; }
+        #segmentationTable thead tr:first-child th:first-child { z-index: 3; }
+
+        .dt-collection-close-bar { position: sticky; top: -8px; background: #fff; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 6px 4px 8px 4px; margin-bottom: 6px; border-bottom: 1px solid #e0e6ed; }
+        .dt-collection-close-title { font-size: 13px; font-weight: 700; color: #1F497D; }
+        .dt-collection-close-btn { background: #1F497D; color: #fff; border: none; border-radius: 4px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
         .separator { border-top: 2px dashed #ccc; margin: 4px 0; }
+
+        @media (max-width: 640px) {
+            body { padding: 10px; }
+            h2 { font-size: 20px; margin-bottom: 12px; }
+            .upload-container, .filter-section, .table-container, .segmentation-container { padding: 12px; }
+            .chart-box { min-width: 100%; padding: 12px; height: 310px; }
+            #fileInput { width: 100%; font-size: 14px; }
+            .filter-controls { gap: 10px; width: 100%; flex: 0 0 100%; min-width: 0; max-width: 100%; }
+            .filter-group { width: 100%; min-width: 0; max-width: 100%; }
+            .filter-col-picker { width: 100%; max-width: 100%; font-size: 13px; padding: 6px 8px; min-height: 36px; overflow: hidden; text-overflow: ellipsis; }
+            .filter-group select.filter-val-select, .filter-group input { width: 100%; max-width: 100%; min-width: 0; min-height: 38px; font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+            .range-inputs { width: 100%; }
+            .range-inputs input { flex: 1; min-width: 0; width: auto; }
+            .action-controls, .seg-controls { width: 100%; }
+            .btn-action { min-height: 38px; font-size: 13px; }
+            .dataTables_wrapper .dataTables_filter,
+            .dataTables_wrapper .dataTables_length { float: none; text-align: left; margin-bottom: 8px; }
+            .dataTables_wrapper .dataTables_filter input,
+            .dataTables_wrapper .dataTables_length select { min-height: 36px; font-size: 14px; }
+            .column-filter { min-height: 32px; font-size: 13px; padding: 4px; }
+            div.dt-button-collection { width: calc(100vw - 24px) !important; max-width: 340px !important; }
+            div.dt-button-collection .dt-button { min-height: 38px; padding: 8px 10px; font-size: 13px; }
+        }
     </style>
 </head>
 <body>
@@ -113,12 +145,12 @@
 
     <div class="upload-container" id="uploadDropZone">
         <label for="fileInput" style="font-weight:bold;">Upload Excel or CSV File:</label>
-        <input type="file" id="fileInput" accept=".xlsx, .xls, .csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel">
+        <input type="file" id="fileInput">
         <div class="sheet-group" id="sheetGroup">
             <label for="sheetSelect">Sheet:</label>
             <select id="sheetSelect"></select>
         </div>
-        <div id="emptyHint" class="empty-hint">Select or drag &amp; drop an Excel (.xlsx / .xls) or CSV file to load the dashboard, filters, charts, and records table.</div>
+        <div id="emptyHint" class="empty-hint">Choose an Excel (.xlsx / .xls) or CSV file (or drag &amp; drop on desktop) to load the dashboard, filters, charts, and records table.</div>
         <div id="fileStatus" class="file-status" aria-live="polite"></div>
         <div id="loading" class="loading">Processing file... Please wait.</div>
         <div id="uploadError" class="upload-error" role="alert"></div>
@@ -460,12 +492,46 @@
             }
         );
 
-        // Close ColVis collection on Escape
-        $(document).on('keydown', function(e) {
-            if (e.key === 'Escape' && $('div.dt-button-collection').length) {
-                $('div.dt-button-background').trigger('click');
+        function librariesReady() {
+            const missing = [];
+            if (typeof window.jQuery === 'undefined') missing.push('jQuery');
+            if (typeof window.XLSX === 'undefined') missing.push('SheetJS (xlsx)');
+            if (typeof window.Papa === 'undefined') missing.push('PapaParse');
+            if (typeof window.Chart === 'undefined') missing.push('Chart.js');
+            if (window.jQuery && !window.jQuery.fn.DataTable) missing.push('DataTables');
+            if (missing.length > 0) {
+                showUploadError('Required dashboard libraries failed to load (' + missing.join(', ') + '). Please check your internet connection and reload.');
+                return false;
             }
+            return true;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            librariesReady();
         });
+
+        // Close ColVis collection on Escape and inject mobile Done button when opened
+        if (window.jQuery) {
+            $(document).on('keydown', function(e) {
+                if (e.key === 'Escape' && $('div.dt-button-collection').length) {
+                    $('div.dt-button-background').trigger('click');
+                }
+            });
+            $(document).on('click', '.buttons-colvis', function() {
+                setTimeout(function() {
+                    const $coll = $('div.dt-button-collection');
+                    if ($coll.length && !$coll.find('.dt-collection-close-bar').length) {
+                        const $bar = $('<div class="dt-collection-close-bar">')
+                            .append('<span class="dt-collection-close-title">Select Columns</span>')
+                            .append($('<button type="button" class="dt-collection-close-btn">Done</button>').on('click', function(ev) {
+                                ev.stopPropagation();
+                                $('div.dt-button-background').trigger('click');
+                            }));
+                        $coll.prepend($bar);
+                    }
+                }, 0);
+            });
+        }
 
         function loadWorkbookSheet(sheetName) {
             if (!currentWorkbook || !sheetName) return;
@@ -485,84 +551,172 @@
             processNewData(nonEmptyRows, Object.keys(nonEmptyRows[0]), currentFileName, sheetName);
         }
 
-        function handleUploadedFile(file) {
+        function parseExcelArrayBuffer(arrayBuffer) {
+            try {
+                const data = new Uint8Array(arrayBuffer);
+                const workbook = XLSX.read(data, { type: 'array' });
+                if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
+                    showUploadError('Excel workbook contains no sheets.');
+                    return;
+                }
+                currentWorkbook = workbook;
+
+                const $sheetSelect = $('#sheetSelect').empty();
+                workbook.SheetNames.forEach(name => {
+                    $sheetSelect.append($('<option>').val(name).text(name));
+                });
+                document.getElementById('sheetGroup').style.display = workbook.SheetNames.length > 1 ? 'flex' : 'none';
+
+                let initialSheet = workbook.SheetNames[0];
+                for (const name of workbook.SheetNames) {
+                    const ws = workbook.Sheets[name];
+                    const preview = XLSX.utils.sheet_to_json(ws, { defval: '', raw: false });
+                    if (preview.length > 0) {
+                        initialSheet = name;
+                        break;
+                    }
+                }
+                $sheetSelect.val(initialSheet);
+                loadWorkbookSheet(initialSheet);
+            } catch (err) {
+                showUploadError('Failed to parse Excel file: ' + (err && err.message ? err.message : 'Invalid file'));
+            }
+        }
+
+        function decodeTextBytes(bytes) {
+            if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) {
+                return new TextDecoder('utf-16le').decode(bytes.subarray(2));
+            }
+            if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) {
+                return new TextDecoder('utf-16be').decode(bytes.subarray(2));
+            }
+            const start = (bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) ? 3 : 0;
+            return new TextDecoder('utf-8').decode(bytes.subarray(start)).replace(/^\uFEFF/, '');
+        }
+
+        function parseCsvText(csvText, fileName) {
+            currentWorkbook = null;
+            document.getElementById('sheetGroup').style.display = 'none';
+
+            const cleanedText = String(csvText || '').replace(/^\uFEFF/, '');
+            if (!cleanedText.trim()) {
+                showUploadError('CSV file is empty.');
+                return;
+            }
+
+            const results = Papa.parse(cleanedText, {
+                header: false,
+                skipEmptyLines: 'greedy',
+                delimitersToGuess: [',', '\t', ';', '|']
+            });
+
+            const nonEmptyRows = (results && Array.isArray(results.data) ? results.data : []).filter(row =>
+                Array.isArray(row) && row.some(cell => normalizeCellValue(cell) !== '')
+            );
+
+            if (nonEmptyRows.length === 0) {
+                showUploadError('CSV file contains no readable rows.');
+                return;
+            }
+
+            // Skip leading title/banner rows if row 0 is sparse and a denser header row follows nearby
+            let headerIdx = 0;
+            const row0Count = nonEmptyRows[0].filter(c => normalizeCellValue(c) !== '').length;
+            if (row0Count <= 2) {
+                for (let i = 1; i < Math.min(5, nonEmptyRows.length); i++) {
+                    const count = nonEmptyRows[i].filter(c => normalizeCellValue(c) !== '').length;
+                    if (count >= 3 && count > row0Count) {
+                        headerIdx = i;
+                        break;
+                    }
+                }
+            }
+
+            const rawHeaderRow = nonEmptyRows[headerIdx];
+            const maxCols = nonEmptyRows.slice(headerIdx).reduce((m, r) => Math.max(m, r.length), rawHeaderRow.length);
+            const seenCounts = new Map();
+            const headers = [];
+
+            for (let c = 0; c < maxCols; c++) {
+                let base = String(normalizeCellValue(rawHeaderRow[c])).replace(/^\uFEFF/, '').replace(/\./g, '_').trim();
+                if (!base) base = 'Column_' + (c + 1);
+                const count = seenCounts.get(base) || 0;
+                seenCounts.set(base, count + 1);
+                headers.push(count === 0 ? base : base + '_' + count);
+            }
+
+            const dataRows = [];
+            for (let r = headerIdx + 1; r < nonEmptyRows.length; r++) {
+                const rawRow = nonEmptyRows[r];
+                const obj = {};
+                let hasValue = false;
+                for (let c = 0; c < headers.length; c++) {
+                    const val = c < rawRow.length ? normalizeCellValue(rawRow[c]) : '';
+                    if (val !== '') hasValue = true;
+                    obj[headers[c]] = val;
+                }
+                if (hasValue) dataRows.push(obj);
+            }
+
+            if (dataRows.length === 0) {
+                showUploadError('CSV file has headers but no data rows.');
+                return;
+            }
+
+            processNewData(dataRows, headers, fileName, null);
+        }
+
+        function handleUploadedFile(file, inputEl) {
             if (!file) return;
+            if (!librariesReady()) {
+                if (inputEl) inputEl.value = '';
+                return;
+            }
 
             clearUploadError();
             document.getElementById('loading').style.display = 'block';
             document.getElementById('mainDashboard').style.display = 'none';
 
-            const fileNameLower = file.name.toLowerCase();
-            currentFileName = file.name;
+            const fileNameLower = (file.name || '').toLowerCase();
+            const fileTypeLower = (file.type || '').toLowerCase();
+            currentFileName = file.name || 'uploaded_file';
 
-            if (fileNameLower.endsWith('.csv')) {
-                currentWorkbook = null;
-                document.getElementById('sheetGroup').style.display = 'none';
-                Papa.parse(file, {
-                    header: true,
-                    skipEmptyLines: true,
-                    complete: function(results) {
-                        const fields = results && results.meta && Array.isArray(results.meta.fields) ? results.meta.fields : [];
-                        const rows = (results && Array.isArray(results.data) ? results.data : []).filter(row =>
-                            Object.values(row).some(v => normalizeCellValue(v) !== '')
-                        );
-                        if (rows.length === 0 || fields.length === 0) {
-                            showUploadError('CSV file is empty or missing column headers.');
-                            return;
-                        }
-                        processNewData(rows, fields, file.name, null);
-                    },
-                    error: function(err) {
-                        showUploadError('Failed to parse CSV file: ' + (err && err.message ? err.message : 'Unknown error'));
+            const isCsvByMeta = fileNameLower.endsWith('.csv') || fileNameLower.endsWith('.tsv') || fileTypeLower.includes('csv');
+            const isExcelByMeta = fileNameLower.endsWith('.xlsx') || fileNameLower.endsWith('.xls')
+                || fileTypeLower.includes('spreadsheetml') || fileTypeLower.includes('ms-excel');
+
+            const reader = new FileReader();
+            reader.onerror = function() {
+                if (inputEl) inputEl.value = '';
+                showUploadError('Failed to read file.');
+            };
+            reader.onload = function(evt) {
+                if (inputEl) inputEl.value = '';
+                try {
+                    const bytes = new Uint8Array(evt.target.result);
+                    const isZipXlsx = bytes.length >= 2 && bytes[0] === 0x50 && bytes[1] === 0x4B;
+                    const isOleXls = bytes.length >= 4 && bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0;
+
+                    if (isZipXlsx || isOleXls || (isExcelByMeta && !isCsvByMeta)) {
+                        parseExcelArrayBuffer(evt.target.result);
+                    } else if (isCsvByMeta || fileTypeLower.startsWith('text/') || fileTypeLower === '' || fileTypeLower === 'application/octet-stream') {
+                        const text = decodeTextBytes(bytes);
+                        parseCsvText(text, currentFileName);
+                    } else {
+                        showUploadError('Unsupported file format. Please upload an .xlsx, .xls, or .csv file.');
                     }
-                });
-            } else if (fileNameLower.endsWith('.xlsx') || fileNameLower.endsWith('.xls')) {
-                const reader = new FileReader();
-                reader.onerror = function() {
-                    showUploadError('Failed to read Excel file.');
-                };
-                reader.onload = function(evt) {
-                    try {
-                        const data = new Uint8Array(evt.target.result);
-                        const workbook = XLSX.read(data, { type: 'array' });
-                        if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
-                            showUploadError('Excel workbook contains no sheets.');
-                            return;
-                        }
-                        currentWorkbook = workbook;
-
-                        const $sheetSelect = $('#sheetSelect').empty();
-                        workbook.SheetNames.forEach(name => {
-                            $sheetSelect.append($('<option>').val(name).text(name));
-                        });
-                        document.getElementById('sheetGroup').style.display = workbook.SheetNames.length > 1 ? 'flex' : 'none';
-
-                        let initialSheet = workbook.SheetNames[0];
-                        for (const name of workbook.SheetNames) {
-                            const ws = workbook.Sheets[name];
-                            const preview = XLSX.utils.sheet_to_json(ws, { defval: '', raw: false });
-                            if (preview.length > 0) {
-                                initialSheet = name;
-                                break;
-                            }
-                        }
-                        $sheetSelect.val(initialSheet);
-                        loadWorkbookSheet(initialSheet);
-                    } catch (err) {
-                        showUploadError('Failed to parse Excel file: ' + (err && err.message ? err.message : 'Invalid file'));
-                    }
-                };
-                reader.readAsArrayBuffer(file);
-            } else {
-                showUploadError('Unsupported file format. Please upload an .xlsx, .xls, or .csv file.');
-            }
+                } catch (err) {
+                    showUploadError('Failed to process file: ' + (err && err.message ? err.message : 'Unknown error'));
+                }
+            };
+            reader.readAsArrayBuffer(file);
         }
 
         // File Input & Drag-and-Drop Handlers
         document.getElementById('fileInput').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            e.target.value = '';
-            handleUploadedFile(file);
+            const inputEl = e.target;
+            const file = inputEl.files && inputEl.files[0];
+            handleUploadedFile(file, inputEl);
         });
 
         const dropZone = document.getElementById('uploadDropZone');
@@ -930,6 +1084,14 @@
             if (slot.type === 'bar') {
                 options.layout = { padding: { top: 22 } };
                 options.scales = {
+                    x: {
+                        ticks: {
+                            callback: function(value) {
+                                const label = this.getLabelForValue(value);
+                                return label && label.length > 16 ? label.slice(0, 15) + '…' : label;
+                            }
+                        }
+                    },
                     y: {
                         beginAtZero: true,
                         grace: '12%',
@@ -1586,16 +1748,6 @@
                         const colIdx = col.index();
                         const colName = col.settings()[0].aoColumns[colIdx].name;
 
-                        const selEl = document.createElement('select');
-                        selEl.className = 'column-filter';
-                        selEl.setAttribute('aria-label', 'Filter ' + colName);
-
-                        const frag = document.createDocumentFragment();
-                        const allOpt = document.createElement('option');
-                        allOpt.value = '';
-                        allOpt.textContent = 'All';
-                        frag.appendChild(allOpt);
-
                         let hasEmpty = false;
                         const uniqueVals = [];
                         col.data().unique().each(function (d) {
@@ -1606,6 +1758,37 @@
                                 uniqueVals.push(str);
                             }
                         });
+
+                        if (uniqueVals.length > 250) {
+                            const inpEl = document.createElement('input');
+                            inpEl.type = 'search';
+                            inpEl.className = 'column-filter';
+                            inpEl.placeholder = 'Search...';
+                            inpEl.setAttribute('aria-label', 'Search ' + colName);
+                            const $inp = $(inpEl);
+                            columnFilterSelects[colIdx] = $inp;
+                            let colSearchTimer = null;
+                            $inp.appendTo($scrollHeadFilters.eq(colIdx))
+                                .on('click', function(e) { e.stopPropagation(); })
+                                .on('input change', function () {
+                                    const q = $(this).val();
+                                    clearTimeout(colSearchTimer);
+                                    colSearchTimer = setTimeout(function() {
+                                        col.search(q, false, true).draw();
+                                    }, 150);
+                                });
+                            return;
+                        }
+
+                        const selEl = document.createElement('select');
+                        selEl.className = 'column-filter';
+                        selEl.setAttribute('aria-label', 'Filter ' + colName);
+
+                        const frag = document.createDocumentFragment();
+                        const allOpt = document.createElement('option');
+                        allOpt.value = '';
+                        allOpt.textContent = 'All';
+                        frag.appendChild(allOpt);
 
                         uniqueVals
                             .sort(naturalCollator.compare)
