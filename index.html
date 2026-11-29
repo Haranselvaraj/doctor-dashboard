@@ -9,10 +9,12 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css">
 
-    <!-- Chart.js, PapaParse, and SheetJS -->
+    <!-- Chart.js, PapaParse, SheetJS, and jsPDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
 
     <style>
         html, body { box-sizing: border-box; max-width: 100%; overflow-x: hidden; }
@@ -51,6 +53,8 @@
         .btn-secondary:hover { background-color: #545b62; }
         .btn-export { background-color: #2e7d32; }
         .btn-export:hover { background-color: #1b5e20; }
+        .btn-pdf { background-color: #c62828; }
+        .btn-pdf:hover { background-color: #8e0000; }
 
         /* KPI Strip */
         .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
@@ -73,6 +77,9 @@
 
         /* Table Section */
         .table-container { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 100%; box-sizing: border-box; }
+        .table-section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+        .table-section-header h3 { margin: 0; color: #333; }
+        .table-export-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
         table.dataTable thead th { font-size: 12px; background-color: #4F81BD; color: white; vertical-align: middle; }
         table.dataTable tbody td { font-size: 11px; }
         .column-filter { width: 100%; font-weight: normal; margin-top: 5px; color: black; box-sizing: border-box; padding: 2px; font-size: 11px; }
@@ -128,7 +135,8 @@
             .filter-group select.filter-val-select, .filter-group input { width: 100%; max-width: 100%; min-width: 0; min-height: 38px; font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
             .range-inputs { width: 100%; }
             .range-inputs input { flex: 1; min-width: 0; width: auto; }
-            .action-controls, .seg-controls { width: 100%; }
+            .action-controls, .seg-controls, .table-export-controls { width: 100%; }
+            .table-export-controls select { max-width: 100%; }
             .btn-action { min-height: 38px; font-size: 13px; }
             .dataTables_wrapper .dataTables_filter,
             .dataTables_wrapper .dataTables_length { float: none; text-align: left; margin-bottom: 8px; }
@@ -159,7 +167,7 @@
     <div class="dashboard-layout" id="mainDashboard">
 
         <!-- Top Analytics Panel -->
-        <div class="analytics-panel">
+        <div class="analytics-panel" id="analyticsPanel">
             <div class="filter-section">
                 <div class="filter-controls">
                     <div class="filter-group">
@@ -238,7 +246,7 @@
             </div>
         </div>
 
-        <div class="separator"></div>
+        <div class="separator" id="segSeparator1"></div>
 
         <!-- Segmentation Summary Matrix -->
         <div class="segmentation-container" id="segmentationSection">
@@ -267,7 +275,7 @@
             </div>
         </div>
 
-        <div class="separator"></div>
+        <div class="separator" id="segSeparator2"></div>
 
         <!-- Zone / Territory Visit & Dr Segmentation Summary -->
         <div class="segmentation-container" id="territorySegSection">
@@ -292,11 +300,24 @@
             </div>
         </div>
 
-        <div class="separator"></div>
+        <div class="separator" id="tableSeparator"></div>
 
         <!-- Bottom Table Panel -->
         <div class="table-container">
-            <h3 style="margin-top:0; color:#333;">Detailed Records</h3>
+            <div class="table-section-header">
+                <h3>Detailed Records</h3>
+                <div class="table-export-controls">
+                    <label class="seg-control-group">
+                        PDF Format:
+                        <select id="pdfExportMode" aria-label="Detailed records PDF format">
+                            <option value="callsheet">Doctor Call Sheet (Reference)</option>
+                            <option value="stockandsale">Stock And Sale Statement (Reference)</option>
+                            <option value="visible">Visible Table Columns</option>
+                        </select>
+                    </label>
+                    <button type="button" id="exportPdfBtn" class="btn-action btn-pdf">Download Filtered PDF</button>
+                </div>
+            </div>
             <table id="dynamicTable" class="display nowrap" style="width:100%">
                 <thead></thead>
             </table>
@@ -313,6 +334,8 @@
     <script>
         let currentData = [];
         let currentFields = [];
+        let currentDisplayLabels = {};
+        let currentReportMeta = { bannerLines: [], footerLines: [] };
         let currentWorkbook = null;
         let currentFileName = '';
         let dataTableInstance = null;
@@ -533,6 +556,115 @@
             });
         }
 
+        function cleanBannerLine(text) {
+            return String(text || '').replace(/_x000D_/gi, '\n').replace(/\r/g, '').trim();
+        }
+
+        function isTrailingSummaryLine(text) {
+            const s = String(text || '').trim();
+            if (!s) return false;
+            return /^(total|closing|opening|pur\.?\s*ret|sales?\s*ret|sale\s*\(|br\.?\s*sale|net\s*sale|sub\s*total|grand\s*total)\b|:/i.test(s);
+        }
+
+        function parseTabularRows(rawRows2D, fileName, sheetName, emptyMessage) {
+            const nonEmptyRows = (Array.isArray(rawRows2D) ? rawRows2D : []).filter(row =>
+                Array.isArray(row) && row.some(cell => normalizeCellValue(cell) !== '')
+            );
+
+            if (nonEmptyRows.length === 0) {
+                showUploadError(emptyMessage || 'File contains no readable rows.');
+                return;
+            }
+
+            // Skip leading title/banner rows when top rows are sparse and a multi-column header follows
+            let headerIdx = 0;
+            const scanLimit = Math.min(15, nonEmptyRows.length);
+            const nonEmptyCount = r => r.filter(c => normalizeCellValue(c) !== '').length;
+            const row0Count = nonEmptyCount(nonEmptyRows[0]);
+            if (row0Count <= 3) {
+                for (let i = 1; i < scanLimit; i++) {
+                    const count = nonEmptyCount(nonEmptyRows[i]);
+                    if (count >= Math.max(4, row0Count + 2)) {
+                        headerIdx = i;
+                        break;
+                    }
+                }
+            }
+
+            const bannerLines = [];
+            for (let i = 0; i < headerIdx; i++) {
+                const joined = nonEmptyRows[i]
+                    .map(c => cleanBannerLine(normalizeCellValue(c)))
+                    .filter(Boolean)
+                    .join(' ');
+                if (joined) bannerLines.push(joined);
+            }
+
+            const rawHeaderRow = nonEmptyRows[headerIdx];
+            const maxCols = nonEmptyRows.slice(headerIdx).reduce((m, r) => Math.max(m, r.length), rawHeaderRow.length);
+            const seenCleanCounts = new Map();
+            const seenDisplayCounts = new Map();
+            const headers = [];
+            const displayLabels = {};
+
+            for (let c = 0; c < maxCols; c++) {
+                const rawCell = String(normalizeCellValue(rawHeaderRow[c])).replace(/^\uFEFF/, '').trim();
+                const displayBase = rawCell || ('Column_' + (c + 1));
+                const cleanBase = displayBase.replace(/\./g, '_');
+
+                const cleanCount = seenCleanCounts.get(cleanBase) || 0;
+                seenCleanCounts.set(cleanBase, cleanCount + 1);
+                const uniqueClean = cleanCount === 0 ? cleanBase : cleanBase + '_' + cleanCount;
+
+                const dispCount = seenDisplayCounts.get(displayBase) || 0;
+                seenDisplayCounts.set(displayBase, dispCount + 1);
+                const uniqueDisplay = dispCount === 0 ? displayBase : displayBase + '_' + dispCount;
+
+                headers.push(uniqueClean);
+                displayLabels[uniqueClean] = uniqueDisplay;
+            }
+
+            const rawBodyRows = nonEmptyRows.slice(headerIdx + 1);
+            const footerLines = [];
+            if (headers.length >= 4) {
+                while (rawBodyRows.length > 0) {
+                    const tail = rawBodyRows[rawBodyRows.length - 1];
+                    const filledIdxs = [];
+                    for (let c = 0; c < headers.length; c++) {
+                        if (c < tail.length && normalizeCellValue(tail[c]) !== '') {
+                            filledIdxs.push(c);
+                        }
+                    }
+                    if (filledIdxs.length === 1 && filledIdxs[0] === 0 && isTrailingSummaryLine(normalizeCellValue(tail[0]))) {
+                        footerLines.unshift(cleanBannerLine(normalizeCellValue(tail[0])));
+                        rawBodyRows.pop();
+                    } else {
+                        break;
+                    }
+                }
+            }
+
+            const dataRows = [];
+            for (let r = 0; r < rawBodyRows.length; r++) {
+                const rawRow = rawBodyRows[r];
+                const obj = {};
+                let hasValue = false;
+                for (let c = 0; c < headers.length; c++) {
+                    const val = c < rawRow.length ? normalizeCellValue(rawRow[c]) : '';
+                    if (val !== '') hasValue = true;
+                    obj[headers[c]] = val;
+                }
+                if (hasValue) dataRows.push(obj);
+            }
+
+            if (dataRows.length === 0) {
+                showUploadError('File has headers but no data rows.');
+                return;
+            }
+
+            processNewData(dataRows, headers, fileName, sheetName, displayLabels, { bannerLines, footerLines });
+        }
+
         function loadWorkbookSheet(sheetName) {
             if (!currentWorkbook || !sheetName) return;
             const worksheet = currentWorkbook.Sheets[sheetName];
@@ -540,15 +672,8 @@
                 showUploadError('Selected sheet could not be read.');
                 return;
             }
-            const rawRows = XLSX.utils.sheet_to_json(worksheet, { defval: '', raw: false });
-            const nonEmptyRows = rawRows.filter(row =>
-                Object.values(row).some(v => normalizeCellValue(v) !== '')
-            );
-            if (nonEmptyRows.length === 0) {
-                showUploadError('Sheet "' + sheetName + '" contains no data rows.');
-                return;
-            }
-            processNewData(nonEmptyRows, Object.keys(nonEmptyRows[0]), currentFileName, sheetName);
+            const rawRows2D = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '', raw: false });
+            parseTabularRows(rawRows2D, currentFileName, sheetName, 'Sheet "' + sheetName + '" contains no data rows.');
         }
 
         function parseExcelArrayBuffer(arrayBuffer) {
@@ -570,8 +695,8 @@
                 let initialSheet = workbook.SheetNames[0];
                 for (const name of workbook.SheetNames) {
                     const ws = workbook.Sheets[name];
-                    const preview = XLSX.utils.sheet_to_json(ws, { defval: '', raw: false });
-                    if (preview.length > 0) {
+                    const preview = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+                    if (preview.some(r => Array.isArray(r) && r.some(c => normalizeCellValue(c) !== ''))) {
                         initialSheet = name;
                         break;
                     }
@@ -610,60 +735,7 @@
                 delimitersToGuess: [',', '\t', ';', '|']
             });
 
-            const nonEmptyRows = (results && Array.isArray(results.data) ? results.data : []).filter(row =>
-                Array.isArray(row) && row.some(cell => normalizeCellValue(cell) !== '')
-            );
-
-            if (nonEmptyRows.length === 0) {
-                showUploadError('CSV file contains no readable rows.');
-                return;
-            }
-
-            // Skip leading title/banner rows if row 0 is sparse and a denser header row follows nearby
-            let headerIdx = 0;
-            const row0Count = nonEmptyRows[0].filter(c => normalizeCellValue(c) !== '').length;
-            if (row0Count <= 2) {
-                for (let i = 1; i < Math.min(5, nonEmptyRows.length); i++) {
-                    const count = nonEmptyRows[i].filter(c => normalizeCellValue(c) !== '').length;
-                    if (count >= 3 && count > row0Count) {
-                        headerIdx = i;
-                        break;
-                    }
-                }
-            }
-
-            const rawHeaderRow = nonEmptyRows[headerIdx];
-            const maxCols = nonEmptyRows.slice(headerIdx).reduce((m, r) => Math.max(m, r.length), rawHeaderRow.length);
-            const seenCounts = new Map();
-            const headers = [];
-
-            for (let c = 0; c < maxCols; c++) {
-                let base = String(normalizeCellValue(rawHeaderRow[c])).replace(/^\uFEFF/, '').replace(/\./g, '_').trim();
-                if (!base) base = 'Column_' + (c + 1);
-                const count = seenCounts.get(base) || 0;
-                seenCounts.set(base, count + 1);
-                headers.push(count === 0 ? base : base + '_' + count);
-            }
-
-            const dataRows = [];
-            for (let r = headerIdx + 1; r < nonEmptyRows.length; r++) {
-                const rawRow = nonEmptyRows[r];
-                const obj = {};
-                let hasValue = false;
-                for (let c = 0; c < headers.length; c++) {
-                    const val = c < rawRow.length ? normalizeCellValue(rawRow[c]) : '';
-                    if (val !== '') hasValue = true;
-                    obj[headers[c]] = val;
-                }
-                if (hasValue) dataRows.push(obj);
-            }
-
-            if (dataRows.length === 0) {
-                showUploadError('CSV file has headers but no data rows.');
-                return;
-            }
-
-            processNewData(dataRows, headers, fileName, null);
+            parseTabularRows(results && results.data ? results.data : [], fileName, null, 'CSV file contains no readable rows.');
         }
 
         function handleUploadedFile(file, inputEl) {
@@ -741,13 +813,15 @@
             loadWorkbookSheet($(this).val());
         });
 
-        function processNewData(rawArray, rawFields, fileName, sheetName) {
+        function processNewData(rawArray, rawFields, fileName, sheetName, displayLabels, reportMeta) {
             const cleanFields = rawFields.map(f => String(f).replace(/\./g, '_').trim()).filter(Boolean);
             if (cleanFields.length === 0) {
                 showUploadError('No valid column headers found.');
                 return;
             }
             currentFields = cleanFields;
+            currentDisplayLabels = displayLabels || {};
+            currentReportMeta = reportMeta || { bannerLines: [], footerLines: [] };
 
             currentData = rawArray.map(row => {
                 const newRow = {};
@@ -763,22 +837,26 @@
 
             const profiles = profileColumns(cleanFields, currentData);
 
+            const isDoctor = isDoctorDataset();
+            $('#analyticsPanel, #segmentationSection, #territorySegSection, #segSeparator1, #segSeparator2, #tableSeparator').toggle(isDoctor);
+
             const usedFilterFields = new Set();
             filterSlots.forEach(slot => {
-                slot.field = pickSmartField(cleanFields, profiles, slot.preferred, usedFilterFields, false);
+                slot.field = isDoctor ? pickSmartField(cleanFields, profiles, slot.preferred, usedFilterFields, false) : null;
             });
-            rangeSlot.field = pickSmartField(cleanFields, profiles, rangeSlot.preferred, new Set(), true);
+            rangeSlot.field = isDoctor ? pickSmartField(cleanFields, profiles, rangeSlot.preferred, new Set(), true) : null;
 
             const usedChartFields = new Set();
             chartSlots.forEach(slot => {
-                slot.field = pickSmartField(cleanFields, profiles, slot.preferred, usedChartFields, false);
+                slot.field = isDoctor ? pickSmartField(cleanFields, profiles, slot.preferred, usedChartFields, false) : null;
             });
 
             initGlobalFilters(profiles);
             initSegmentationControls();
-            initCharts();
+            initPdfExportControls();
+            if (isDoctor) initCharts();
             buildTable(cleanFields);
-            updateAnalyticsFromTable();
+            if (isDoctor) updateAnalyticsFromTable();
 
             const statusEl = document.getElementById('fileStatus');
             const sheetLabel = sheetName ? ' (' + sheetName + ')' : '';
@@ -976,6 +1054,451 @@
             });
         }
 
+        // --- DETAILED RECORDS PDF EXPORT --- //
+        function resolveCallSheetSchema(fields) {
+            const drFirst = findFieldName(fields, ['FirstName(Dr_)', 'FirstName(Dr.)']);
+            const nameParts = [];
+            if (drFirst) {
+                nameParts.push(drFirst);
+                const idx = fields.indexOf(drFirst);
+                for (let offset = 1; offset <= 2 && idx + offset < fields.length; offset++) {
+                    const candidate = fields[idx + offset];
+                    if (/^(middlename|lastname)(_\d+)?$/i.test(candidate)) {
+                        nameParts.push(candidate);
+                    }
+                }
+            } else {
+                const singleName = findFieldName(fields, ['Doctor Name', 'Dr Name', 'Full Name', 'Name', 'FirstName']);
+                if (singleName) nameParts.push(singleName);
+            }
+
+            const specCol = findFieldName(fields, ['Specialty as per Qualification', 'Specialty', 'Speciality']);
+            const mdlCol = findFieldName(fields, ['MDL Number', 'MDL', 'MDL_Number']);
+            const chemCol = findFieldName(fields, ['Associated Chemist', 'Associated_Chemist', 'Chemist']);
+            const terrCol = findFieldName(fields, ['Territory', 'TERRITORY']);
+            const supported = nameParts.length > 0 && Boolean(specCol || mdlCol || chemCol);
+
+            return { nameParts, specCol, mdlCol, chemCol, terrCol, supported };
+        }
+
+        function extractDoctorDisplayName(row, schema) {
+            return schema.nameParts
+                .map(col => String(normalizeCellValue(row[col])))
+                .filter(Boolean)
+                .join(' ');
+        }
+
+        function formatChemistCell(rawVal) {
+            const str = String(normalizeCellValue(rawVal));
+            if (!str) return '';
+            const parts = str.split(/\s*\|\s*/).map(p => p.trim()).filter(Boolean);
+            if (parts.length <= 1) return str;
+            return parts.map((p, idx) => (idx === 0 ? p : '| ' + p)).join('\n');
+        }
+
+        function sortRowsForCallSheet(rows, schema) {
+            const terrSet = new Set();
+            if (schema.terrCol) {
+                rows.forEach(r => terrSet.add(String(normalizeCellValue(r[schema.terrCol]))));
+            }
+            const multiTerritory = terrSet.size > 1;
+
+            return rows.slice().sort((a, b) => {
+                if (multiTerritory && schema.terrCol) {
+                    const cmpTerr = naturalCollator.compare(
+                        String(normalizeCellValue(a[schema.terrCol])),
+                        String(normalizeCellValue(b[schema.terrCol]))
+                    );
+                    if (cmpTerr !== 0) return cmpTerr;
+                }
+                if (schema.mdlCol) {
+                    const rawA = normalizeCellValue(a[schema.mdlCol]);
+                    const rawB = normalizeCellValue(b[schema.mdlCol]);
+                    const numA = parseNumericValue(rawA);
+                    const numB = parseNumericValue(rawB);
+                    if (!isNaN(numA) && !isNaN(numB) && numA !== numB) return numA - numB;
+                    if (!isNaN(numA) && isNaN(numB)) return -1;
+                    if (isNaN(numA) && !isNaN(numB)) return 1;
+                    const cmpMdl = naturalCollator.compare(String(rawA), String(rawB));
+                    if (cmpMdl !== 0) return cmpMdl;
+                }
+                return naturalCollator.compare(
+                    extractDoctorDisplayName(a, schema),
+                    extractDoctorDisplayName(b, schema)
+                );
+            });
+        }
+
+        function resolveStockAndSaleSchema(fields) {
+            const compCodeCol = findFieldName(fields, ['CompCode', 'Comp Code']);
+            const companyCol = findFieldName(fields, ['Company']);
+            const itemCol = findFieldName(fields, ['Item', 'Product', 'Description']);
+            const netSaleCol = findFieldName(fields, ['Net Sale', 'NetSale']);
+            const clsStkCol = findFieldName(fields, ['Cls_Stk', 'Cls.Stk', 'Closing Stock']);
+            const opCol = findFieldName(fields, ['Op_', 'Op.', 'Opening']);
+            const supported = Boolean((compCodeCol || companyCol) && itemCol && (netSaleCol || clsStkCol || opCol));
+            return { compCodeCol, companyCol, itemCol, netSaleCol, clsStkCol, opCol, supported };
+        }
+
+        function parseStockSaleBanner(meta) {
+            const lines = (meta && Array.isArray(meta.bannerLines)) ? meta.bannerLines : [];
+            let companyName = '';
+            let addressLine = '';
+            let titleLine = '';
+            let periodLine = '';
+
+            lines.forEach(raw => {
+                const line = String(raw || '').trim();
+                if (!line) return;
+                if (!periodLine && /from\s*:|to\s*:/i.test(line)) {
+                    periodLine = line.replace(/\s+/g, ' ').trim();
+                } else if (!titleLine && /stock\s*(and|&)\s*sale/i.test(line)) {
+                    titleLine = line.replace(/\s+/g, ' ').trim();
+                } else if (/^generated\s+date\b/i.test(line)) {
+                    // Omit timestamp footer from reference header
+                } else if (!companyName) {
+                    companyName = line.split(/\r?\n/)[0].trim();
+                } else if (!addressLine) {
+                    addressLine = line.split(/\r?\n/)[0].trim();
+                }
+            });
+
+            if (!titleLine) titleLine = 'Stock And Sale';
+            return { companyName, addressLine, titleLine, periodLine };
+        }
+
+        const STOCK_SALE_COL_SPECS = {
+            'compcode': { width: 15, align: 'left' },
+            'company': { width: 43, align: 'left' },
+            'code': { width: 13, align: 'left' },
+            'item': { width: 48, align: 'left' },
+            'pack': { width: 11, align: 'left' },
+            'sep': { width: 8, align: 'right' },
+            'aug': { width: 8, align: 'right' },
+            'op.': { width: 8, align: 'right' },
+            'pur.': { width: 8.5, align: 'right' },
+            'sp': { width: 7.5, align: 'right' },
+            'pur ret': { width: 13, align: 'right' },
+            'spur ret': { width: 15, align: 'right' },
+            'trr': { width: 8.5, align: 'right' },
+            'sale': { width: 8.5, align: 'right' },
+            'ss': { width: 7.5, align: 'right' },
+            'tri': { width: 7.5, align: 'right' },
+            'sret': { width: 9, align: 'right' },
+            'adj.': { width: 8.5, align: 'right' },
+            'cls.stk': { width: 12.5, align: 'right' },
+            'net sale': { width: 21, align: 'right', formatTwoDecimals: true }
+        };
+
+        function exportStockAndSalePdf(doc, rowsToExport, baseName) {
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const marginX = 8;
+            const printableWidth = pageWidth - marginX * 2;
+            const centerX = pageWidth / 2;
+
+            const banner = parseStockSaleBanner(currentReportMeta);
+            let cursorY = 10;
+
+            doc.setTextColor(0, 0, 0);
+            if (banner.companyName) {
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9.5);
+                doc.text(banner.companyName, centerX, cursorY, { align: 'center' });
+                cursorY += 4.0;
+            }
+            if (banner.addressLine) {
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(6.2);
+                const addrWrapped = doc.splitTextToSize(banner.addressLine, 190);
+                doc.text(addrWrapped, centerX, cursorY, { align: 'center' });
+                cursorY += addrWrapped.length * 2.8 + 1.0;
+            }
+            if (banner.titleLine) {
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8);
+                doc.text(banner.titleLine, centerX, cursorY, { align: 'center' });
+                cursorY += 4.2;
+            }
+            if (banner.periodLine) {
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.5);
+                doc.text(banner.periodLine, marginX, cursorY);
+                cursorY += 2.2;
+            }
+
+            const fields = currentFields.slice();
+            const headers = fields.map(f => currentDisplayLabels[f] || f);
+            const specs = headers.map((label, idx) => {
+                const key = label.trim().toLowerCase();
+                const cleanKey = fields[idx].trim().toLowerCase().replace(/_/g, '.');
+                return STOCK_SALE_COL_SPECS[key] || STOCK_SALE_COL_SPECS[cleanKey] || { width: 14, align: 'left' };
+            });
+
+            const rawWidthSum = specs.reduce((s, sp) => s + sp.width, 0) || printableWidth;
+            const scale = printableWidth / rawWidthSum;
+            const columnStyles = {};
+            specs.forEach((sp, idx) => {
+                columnStyles[idx] = {
+                    cellWidth: sp.width * scale,
+                    halign: sp.align
+                };
+            });
+
+            const body = rowsToExport.map(row =>
+                fields.map((f, idx) => {
+                    const val = normalizeCellValue(row[f]);
+                    if (val === '') return '';
+                    if (specs[idx].formatTwoDecimals) {
+                        const num = parseNumericValue(val);
+                        if (!isNaN(num)) return num.toFixed(2);
+                    }
+                    return String(val);
+                })
+            );
+
+            doc.autoTable({
+                head: [headers],
+                body: body,
+                startY: cursorY,
+                margin: { top: 8, right: marginX, bottom: 8, left: marginX },
+                theme: 'grid',
+                showHead: 'everyPage',
+                rowPageBreak: 'avoid',
+                styles: {
+                    font: 'helvetica',
+                    fontSize: 6.4,
+                    textColor: [0, 0, 0],
+                    fillColor: [255, 255, 255],
+                    lineColor: [0, 0, 0],
+                    lineWidth: 0.22,
+                    cellPadding: { top: 0.7, right: 0.9, bottom: 0.7, left: 0.9 },
+                    valign: 'middle',
+                    overflow: 'linebreak'
+                },
+                headStyles: {
+                    fillColor: [255, 255, 255],
+                    textColor: [0, 0, 0],
+                    fontStyle: 'bold',
+                    lineColor: [0, 0, 0],
+                    lineWidth: 0.3,
+                    halign: 'left'
+                },
+                alternateRowStyles: {
+                    fillColor: [255, 255, 255]
+                },
+                columnStyles: columnStyles,
+                didParseCell: function(data) {
+                    if (data.section === 'head') {
+                        data.cell.styles.halign = 'left';
+                    }
+                }
+            });
+
+            const footerLines = (currentReportMeta && Array.isArray(currentReportMeta.footerLines)) ? currentReportMeta.footerLines : [];
+            if (footerLines.length > 0) {
+                let fy = (doc.lastAutoTable ? doc.lastAutoTable.finalY : cursorY) + 4.5;
+                const neededHeight = footerLines.length * 4.2 + 6;
+                if (fy + neededHeight > pageHeight - 6) {
+                    doc.addPage();
+                    fy = 12;
+                }
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(6.6);
+                doc.setTextColor(0, 51, 180);
+
+                footerLines.forEach((rawLine, lineIdx) => {
+                    const chunks = String(rawLine || '')
+                        .trim()
+                        .replace(/\s*:\s*/g, ' : ')
+                        .split(/\s{2,}/)
+                        .map(s => s.trim())
+                        .filter(Boolean);
+
+                    const basePositions = lineIdx === 0 ? [marginX, 58, 98, 138] : [20, 58, 98, 138];
+                    chunks.forEach((chunk, cIdx) => {
+                        const x = basePositions[cIdx] !== undefined ? basePositions[cIdx] : (marginX + cIdx * 42);
+                        doc.text(chunk, x, fy);
+                    });
+                    fy += 3.8;
+                });
+
+                doc.setDrawColor(0, 51, 180);
+                doc.setLineWidth(0.45);
+                doc.line(marginX, fy - 1.4, Math.min(pageWidth - marginX, 178), fy - 1.4);
+
+                if (rowsToExport.length < currentData.length) {
+                    doc.setFont('helvetica', 'italic');
+                    doc.setFontSize(6);
+                    doc.setTextColor(90, 90, 90);
+                    doc.text('Note: Financial footer totals above reflect the full uploaded statement.', marginX, fy + 2.6);
+                }
+            }
+
+            doc.save(baseName + '_stock_and_sale.pdf');
+        }
+
+        function initPdfExportControls() {
+            const callSchema = resolveCallSheetSchema(currentFields);
+            const stockSchema = resolveStockAndSaleSchema(currentFields);
+            const $modeSel = $('#pdfExportMode');
+
+            $modeSel.find('option[value="callsheet"]').prop('disabled', !callSchema.supported);
+            $modeSel.find('option[value="stockandsale"]').prop('disabled', !stockSchema.supported);
+
+            if (callSchema.supported) {
+                $modeSel.val('callsheet');
+            } else if (stockSchema.supported) {
+                $modeSel.val('stockandsale');
+            } else {
+                $modeSel.val('visible');
+            }
+
+            $('#exportPdfBtn').off('click').on('click', exportFilteredRecordsPdf);
+        }
+
+        function exportFilteredRecordsPdf() {
+            if (!dataTableInstance) return;
+            const rowsToExport = dataTableInstance.rows({ search: 'applied', order: 'applied' }).data().toArray();
+            if (rowsToExport.length === 0) {
+                alert('No filtered records to export as PDF.');
+                return;
+            }
+
+            if (!window.jspdf || typeof window.jspdf.jsPDF !== 'function') {
+                alert('PDF export library failed to load. Please check your internet connection and reload.');
+                return;
+            }
+
+            const mode = $('#pdfExportMode').val();
+            const callSchema = resolveCallSheetSchema(currentFields);
+            const stockSchema = resolveStockAndSaleSchema(currentFields);
+            const baseName = currentFileName ? currentFileName.replace(/\.[^.]+$/, '') : 'doctor_dashboard';
+
+            if (mode === 'stockandsale' && stockSchema.supported) {
+                const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+                if (typeof doc.autoTable !== 'function') {
+                    alert('PDF table plugin failed to load. Please reload the page.');
+                    return;
+                }
+                exportStockAndSalePdf(doc, rowsToExport, baseName);
+                return;
+            }
+
+            if (mode === 'callsheet' && callSchema.supported) {
+                const doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                if (typeof doc.autoTable !== 'function') {
+                    alert('PDF table plugin failed to load. Please reload the page.');
+                    return;
+                }
+
+                const sortedRows = sortRowsForCallSheet(rowsToExport, callSchema);
+                const body = sortedRows.map(row => [
+                    extractDoctorDisplayName(row, callSchema),
+                    callSchema.specCol ? String(normalizeCellValue(row[callSchema.specCol])) : '',
+                    callSchema.mdlCol ? String(normalizeCellValue(row[callSchema.mdlCol])) : '',
+                    callSchema.chemCol ? formatChemistCell(row[callSchema.chemCol]) : '',
+                    '',
+                    '',
+                    ''
+                ]);
+
+                doc.autoTable({
+                    head: [['Name', 'Specialty as per\nQualification', 'MDL Number', 'Associated Chemist', '', '', '']],
+                    body: body,
+                    margin: { top: 7, right: 7, bottom: 7, left: 7 },
+                    theme: 'grid',
+                    showHead: 'firstPage',
+                    rowPageBreak: 'avoid',
+                    styles: {
+                        font: 'helvetica',
+                        fontSize: 7.5,
+                        textColor: [0, 0, 0],
+                        fillColor: [255, 255, 255],
+                        lineColor: [0, 0, 0],
+                        lineWidth: 0.2,
+                        cellPadding: { top: 0.9, right: 1.4, bottom: 0.9, left: 1.4 },
+                        valign: 'bottom',
+                        overflow: 'linebreak'
+                    },
+                    headStyles: {
+                        fillColor: [255, 255, 255],
+                        textColor: [0, 0, 0],
+                        fontStyle: 'bold',
+                        lineColor: [0, 0, 0],
+                        lineWidth: 0.2,
+                        valign: 'bottom',
+                        halign: 'left'
+                    },
+                    alternateRowStyles: {
+                        fillColor: [255, 255, 255]
+                    },
+                    columnStyles: {
+                        0: { cellWidth: 46, halign: 'left' },
+                        1: { cellWidth: 26, halign: 'left' },
+                        2: { cellWidth: 18, halign: 'right' },
+                        3: { cellWidth: 67, halign: 'left' },
+                        4: { cellWidth: 13 },
+                        5: { cellWidth: 13 },
+                        6: { cellWidth: 13 }
+                    },
+                    didParseCell: function(data) {
+                        if (data.section === 'head' && data.column.index === 2) {
+                            data.cell.styles.halign = 'left';
+                        }
+                    }
+                });
+
+                doc.save(baseName + '_filtered.pdf');
+                return;
+            }
+
+            const visibleFields = dataTableInstance.columns(':visible').indexes().toArray()
+                .map(idx => dataTableInstance.settings()[0].aoColumns[idx].name);
+            if (visibleFields.length === 0) {
+                alert('No visible columns selected to export as PDF.');
+                return;
+            }
+
+            const visibleHeaders = visibleFields.map(f => currentDisplayLabels[f] || f);
+            const doc = new window.jspdf.jsPDF({
+                orientation: visibleFields.length > 5 ? 'landscape' : 'portrait',
+                unit: 'mm',
+                format: 'a4'
+            });
+            if (typeof doc.autoTable !== 'function') {
+                alert('PDF table plugin failed to load. Please reload the page.');
+                return;
+            }
+
+            const body = rowsToExport.map(row =>
+                visibleFields.map(colName => String(normalizeCellValue(row[colName])))
+            );
+
+            doc.autoTable({
+                head: [visibleHeaders],
+                body: body,
+                margin: { top: 8, right: 8, bottom: 8, left: 8 },
+                theme: 'grid',
+                showHead: 'everyPage',
+                horizontalPageBreak: true,
+                styles: {
+                    font: 'helvetica',
+                    fontSize: visibleHeaders.length > 10 ? 6 : 7.5,
+                    cellPadding: 1.5,
+                    overflow: 'linebreak'
+                },
+                headStyles: {
+                    fillColor: [31, 73, 125],
+                    textColor: [255, 255, 255],
+                    fontStyle: 'bold'
+                }
+            });
+
+            doc.save(baseName + '_filtered.pdf');
+        }
+
         // --- KPI & CHART ANALYTICS --- //
         function updateKPIs(filteredRows) {
             const total = currentData.length;
@@ -1129,7 +1652,13 @@
             });
         }
 
+        function isDoctorDataset() {
+            return resolveCallSheetSchema(currentFields).supported ||
+                Boolean(findFieldName(currentFields, ['Territory', 'TERRITORY', 'Specialty as per Qualification', 'Specialty', 'Class', 'MDL Number', 'Dr Status', 'Doctor ID']));
+        }
+
         function updateAnalyticsFromTable() {
+            if (!isDoctorDataset()) return;
             const filteredRows = dataTableInstance
                 ? dataTableInstance.rows({ search: 'applied' }).data().toArray()
                 : currentData;
@@ -1188,7 +1717,15 @@
             XLSX.writeFile(wb, baseName + fileSuffix);
         }
 
+        function hasDoctorSegmentationFields() {
+            return isDoctorDataset();
+        }
+
         function initSegmentationControls() {
+            const showSegmentation = isDoctorDataset();
+            $('#segmentationSection, #territorySegSection, #segSeparator1, #segSeparator2').toggle(showSegmentation);
+            if (!showSegmentation) return;
+
             const defaultPlace = findFieldName(currentFields, ['ClinicCity', 'Patch Of Doctor', 'SAP HQ NAME', 'City', 'Place']) || currentFields[0];
             populateFieldPicker($('#segPlaceCol'), currentFields, defaultPlace, null);
 
@@ -1295,6 +1832,7 @@
             const $table = $('#segmentationTable').empty();
             const $note = $('#segNote').hide().text('');
             lastSegmentationExport = null;
+            if (!hasDoctorSegmentationFields()) return;
 
             const sourceRows = getScopedRows($('#segScopeSelect').val(), filteredRows);
 
@@ -1537,6 +2075,7 @@
             const $table = $('#territorySegTable').empty();
             const $note = $('#terrSegNote').hide().text('');
             lastTerritorySegExport = null;
+            if (!hasDoctorSegmentationFields()) return;
 
             const sourceRows = getScopedRows($('#terrSegScope').val(), filteredRows);
             if (sourceRows.length === 0) {
@@ -1723,7 +2262,7 @@
             const $headerRow = $('<tr class="header-row">');
             const $filterRow = $('<tr class="filter-row">');
             fields.forEach(f => {
-                $headerRow.append($('<th>').text(f));
+                $headerRow.append($('<th>').text(currentDisplayLabels[f] || f));
                 $filterRow.append($('<th class="filter-cell">'));
             });
             $thead.append($headerRow, $filterRow);
