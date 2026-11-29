@@ -82,7 +82,7 @@
         .table-export-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
         table.dataTable thead th { font-size: 12px; background-color: #4F81BD; color: white; vertical-align: middle; }
         table.dataTable tbody td { font-size: 11px; }
-        .column-filter { width: 100%; font-weight: normal; margin-top: 5px; color: black; box-sizing: border-box; padding: 2px; font-size: 11px; }
+        .column-filter { width: 100%; min-width: 0; font-weight: normal; margin-top: 5px; color: black; box-sizing: border-box; padding: 2px; font-size: 11px; }
         .filter-cell { background-color: #e0eaf5 !important; padding: 5px !important; }
         .dt-buttons { margin-bottom: 15px; }
         .dt-button.buttons-colvis { background-color: #1F497D !important; color: white !important; font-weight: bold; border-radius: 4px; padding: 8px 12px; border: none; }
@@ -851,13 +851,6 @@
                 slot.field = isDoctor ? pickSmartField(cleanFields, profiles, slot.preferred, usedChartFields, false) : null;
             });
 
-            initGlobalFilters(profiles);
-            initSegmentationControls();
-            initPdfExportControls();
-            if (isDoctor) initCharts();
-            buildTable(cleanFields);
-            if (isDoctor) updateAnalyticsFromTable();
-
             const statusEl = document.getElementById('fileStatus');
             const sheetLabel = sheetName ? ' (' + sheetName + ')' : '';
             statusEl.textContent = 'Loaded: ' + fileName + sheetLabel + ' — ' + currentData.length.toLocaleString() + ' rows, ' + cleanFields.length + ' columns';
@@ -865,6 +858,13 @@
             document.getElementById('emptyHint').style.display = 'none';
             document.getElementById('loading').style.display = 'none';
             document.getElementById('mainDashboard').style.display = 'flex';
+
+            initGlobalFilters(profiles);
+            initSegmentationControls();
+            initPdfExportControls();
+            if (isDoctor) initCharts();
+            buildTable(cleanFields);
+            if (isDoctor) updateAnalyticsFromTable();
         }
 
         // --- UNIFIED FILTER SYNC --- //
@@ -2246,7 +2246,7 @@
         // --- TABLE LOGIC --- //
         function buildTable(fields) {
             if (dataTableInstance !== null) {
-                $('#dynamicTable').off('draw.dt');
+                $('#dynamicTable').off('draw.dt column-visibility.dt');
                 dataTableInstance.destroy();
             }
             $('#dynamicTable').empty();
@@ -2355,11 +2355,21 @@
                                 applyColumnFilter(colName, $(this).val(), true);
                             });
                     });
+
+                    api.columns.adjust();
                 }
             });
 
-            $('#dynamicTable').on('draw.dt', function() {
-                updateAnalyticsFromTable();
+            $('#dynamicTable')
+                .on('draw.dt', function() {
+                    updateAnalyticsFromTable();
+                })
+                .on('column-visibility.dt', function() {
+                    if (dataTableInstance) dataTableInstance.columns.adjust();
+                });
+
+            requestAnimationFrame(function() {
+                if (dataTableInstance) dataTableInstance.columns.adjust();
             });
         }
     </script>
