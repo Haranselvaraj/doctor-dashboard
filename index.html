@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doctor Details Unified Dashboard</title>
+    <title>Statement Dashboard</title>
 
     <!-- DataTables CSS -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
@@ -21,16 +21,22 @@
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background-color: #f4f7f6; margin: 0; }
         h2 { color: #333; text-align: center; margin-bottom: 20px; }
 
-        .upload-container { background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); margin: 0 auto 20px auto; max-width: 1600px; box-sizing: border-box; text-align: center; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; border: 2px dashed #c8d6e5; transition: border-color 0.2s, background-color 0.2s; }
+        .upload-container { background: #fff; padding: 22px 24px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.08); margin: 0 auto 20px auto; max-width: 1600px; box-sizing: border-box; text-align: center; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; border: 2px dashed #c8d6e5; transition: border-color 0.2s, background-color 0.2s, padding 0.2s; }
+        .upload-container.loaded { padding: 12px 18px; border: 1px solid #d7e2ee; justify-content: space-between; text-align: left; }
+        .upload-container.loaded .file-status { width: auto; flex: 1; min-width: 200px; text-align: right; }
+        .upload-main-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
         .upload-container.drag-over { border-color: #4F81BD; background-color: #f0f6fc; }
-        #fileInput { padding: 8px; border: 1px solid #ccc; border-radius: 4px; background: #fafafa; max-width: 100%; box-sizing: border-box; }
+        #fileInput { padding: 7px 8px; border: 1px solid #ccc; border-radius: 4px; background: #fafafa; max-width: 100%; box-sizing: border-box; }
         .sheet-group { display: none; align-items: center; gap: 6px; }
         .sheet-group label { font-size: 13px; font-weight: 600; color: #333; }
         .sheet-group select { padding: 8px; border-radius: 4px; border: 1px solid #ccc; }
         .file-status { display: none; width: 100%; font-size: 13px; color: #1F497D; font-weight: 600; }
         .loading { display: none; width: 100%; margin-top: 4px; color: #4F81BD; font-weight: bold; }
         .upload-error { display: none; width: 100%; margin-top: 4px; color: #C0504D; font-weight: 600; font-size: 13px; }
-        .empty-hint { width: 100%; color: #666; font-size: 13px; }
+        .empty-hint { width: 100%; color: #555; font-size: 13px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+        .format-pills { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+        .format-pill { background: #f4f8fc; border: 1px solid #d7e2ee; border-radius: 6px; padding: 8px 12px; font-size: 12px; color: #334e68; text-align: left; max-width: 340px; }
+        .format-pill strong { color: #1F497D; display: block; margin-bottom: 2px; }
 
         .dashboard-layout { display: none; flex-direction: column; gap: 20px; max-width: 1600px; margin: 0 auto; }
 
@@ -117,16 +123,49 @@
         #segmentationTable tbody td:first-child { position: sticky; left: 0; z-index: 2; }
         #segmentationTable thead tr:first-child th:first-child { z-index: 3; }
 
-        .dt-collection-close-bar { position: sticky; top: -8px; background: #fff; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 6px 4px 8px 4px; margin-bottom: 6px; border-bottom: 1px solid #e0e6ed; }
+        .dt-collection-close-bar { position: sticky; top: -8px; background: #fff; z-index: 5; display: flex; flex-direction: column; gap: 6px; padding: 6px 4px 8px 4px; margin-bottom: 6px; border-bottom: 1px solid #e0e6ed; }
+        .dt-collection-top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+        .dt-collection-actions { display: flex; gap: 6px; align-items: center; }
         .dt-collection-close-title { font-size: 13px; font-weight: 700; color: #1F497D; }
-        .dt-collection-close-btn { background: #1F497D; color: #fff; border: none; border-radius: 4px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .dt-collection-close-btn { background: #1F497D; color: #fff; border: none; border-radius: 4px; padding: 5px 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .dt-collection-reset-btn { background: #eef3f8; color: #1F497D; border: 1px solid #c9d8e8; border-radius: 4px; padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
+        .dt-colvis-search { width: 100%; box-sizing: border-box; padding: 5px 8px; font-size: 12px; border: 1px solid #ccc; border-radius: 4px; }
+
+        /* Statement Summary Card & Active Filter Chips & Badges & Toast */
+        .statement-summary { display: none; background: #fff; padding: 14px 18px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.08); border-left: 4px solid #1F497D; gap: 10px; flex-direction: column; }
+        .statement-summary-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+        .statement-company { font-size: 15px; font-weight: 700; color: #1F497D; }
+        .statement-period { font-size: 12px; font-weight: 600; color: #334e68; background: #f0f6fc; padding: 3px 9px; border-radius: 12px; border: 1px solid #d7e2ee; }
+        .statement-address { font-size: 12px; color: #555; }
+        .statement-metrics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+        .statement-metric-pill { background: #f7f9fc; border: 1px solid #dde6f0; border-radius: 6px; padding: 5px 10px; font-size: 12px; color: #222; }
+        .statement-metric-pill strong { color: #0033b4; }
+
+        .active-filters-bar { display: none; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; padding: 8px 10px; background: #f6f9fc; border: 1px solid #dce6f1; border-radius: 6px; }
+        .active-filters-label { font-size: 11px; font-weight: 700; color: #445; text-transform: uppercase; letter-spacing: 0.3px; margin-right: 4px; }
+        .active-filter-chip { display: inline-flex; align-items: center; gap: 5px; background: #e8f1fb; color: #1F497D; border: 1px solid #b6d0ec; border-radius: 14px; padding: 3px 9px; font-size: 11px; font-weight: 600; cursor: pointer; }
+        .active-filter-chip:hover { background: #d5e6f8; }
+        .active-filter-chip.chip-clear-all { background: #fff; color: #6c757d; border-color: #ced4da; }
+        .active-filter-chip.chip-clear-all:hover { background: #f1f3f5; color: #333; }
+
+        .cell-badge { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 700; letter-spacing: 0.2px; }
+        .cell-badge-active { background: #e6f4ea; color: #1e7e34; border: 1px solid #b7dfb9; }
+        .cell-badge-inactive { background: #f1f3f5; color: #5f6368; border: 1px solid #dadce0; }
+        .cell-badge-super { background: #fff8e1; color: #9a6700; border: 1px solid #f0d78c; }
+        .cell-badge-core { background: #e8f1fb; color: #1F497D; border: 1px solid #c2d8f0; }
+
+        .toast-notice { position: fixed; bottom: 20px; right: 20px; z-index: 3000; background: #1F497D; color: #fff; padding: 10px 16px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.2); font-size: 13px; font-weight: 600; display: none; max-width: min(360px, calc(100vw - 32px)); cursor: pointer; }
+        .toast-notice.toast-warn { background: #b45309; }
+        .toast-notice.toast-success { background: #1b5e20; }
 
         .separator { border-top: 2px dashed #ccc; margin: 4px 0; }
 
         @media (max-width: 640px) {
             body { padding: 10px; }
             h2 { font-size: 20px; margin-bottom: 12px; }
-            .upload-container, .filter-section, .table-container, .segmentation-container { padding: 12px; }
+            .upload-container, .filter-section, .table-container, .segmentation-container, .statement-summary { padding: 12px; }
+            .upload-container.loaded { justify-content: center; }
+            .upload-container.loaded .file-status { width: 100%; text-align: center; }
             .chart-box { min-width: 100%; padding: 12px; height: 310px; }
             #fileInput { width: 100%; font-size: 14px; }
             .filter-controls { gap: 10px; width: 100%; flex: 0 0 100%; min-width: 0; max-width: 100%; }
@@ -149,22 +188,31 @@
     </style>
 </head>
 <body>
-    <h2>Advanced Doctor Intelligence Dashboard</h2>
+    <h2>Statement Dashboard</h2>
 
     <div class="upload-container" id="uploadDropZone">
-        <label for="fileInput" style="font-weight:bold;">Upload Excel or CSV File:</label>
-        <input type="file" id="fileInput">
-        <div class="sheet-group" id="sheetGroup">
-            <label for="sheetSelect">Sheet:</label>
-            <select id="sheetSelect"></select>
+        <div class="upload-main-controls">
+            <label for="fileInput" style="font-weight:bold;">Upload Excel or CSV File:</label>
+            <input type="file" id="fileInput">
+            <div class="sheet-group" id="sheetGroup">
+                <label for="sheetSelect">Sheet:</label>
+                <select id="sheetSelect"></select>
+            </div>
         </div>
-        <div id="emptyHint" class="empty-hint">Choose an Excel (.xlsx / .xls) or CSV file (or drag &amp; drop on desktop) to load the dashboard, filters, charts, and records table.</div>
+        <div id="emptyHint" class="empty-hint">
+            <span>Choose an Excel (.xlsx / .xls) or CSV file (or drag &amp; drop on desktop) to get started.</span>
+            <div class="format-pills">
+                <div class="format-pill"><strong>Doctor Master</strong>Interactive analytics, territory segmentation matrices, filtered Excel &amp; Call Sheet PDF.</div>
+                <div class="format-pill"><strong>Stock &amp; Sale Statement</strong>Statement summary header/totals, filtered Excel &amp; Statement PDF export.</div>
+            </div>
+        </div>
         <div id="fileStatus" class="file-status" aria-live="polite"></div>
         <div id="loading" class="loading">Processing file... Please wait.</div>
         <div id="uploadError" class="upload-error" role="alert"></div>
     </div>
 
     <div class="dashboard-layout" id="mainDashboard">
+        <div class="statement-summary" id="statementSummaryCard"></div>
 
         <!-- Top Analytics Panel -->
         <div class="analytics-panel" id="analyticsPanel">
@@ -307,6 +355,8 @@
             <div class="table-section-header">
                 <h3>Detailed Records</h3>
                 <div class="table-export-controls">
+                    <label id="stockNonZeroWrap" class="export-opt" style="display:none;"><input type="checkbox" id="stockNonZeroOnly"> Non-Zero Sale / Stock Only</label>
+                    <button type="button" id="tableExportExcelBtn" class="btn-action btn-export" style="display:none;">Export Filtered Excel</button>
                     <label class="seg-control-group">
                         PDF Format:
                         <select id="pdfExportMode" aria-label="Detailed records PDF format">
@@ -318,12 +368,14 @@
                     <button type="button" id="exportPdfBtn" class="btn-action btn-pdf">Download Filtered PDF</button>
                 </div>
             </div>
+            <div class="active-filters-bar" id="activeFiltersBar"></div>
             <table id="dynamicTable" class="display nowrap" style="width:100%">
                 <thead></thead>
             </table>
         </div>
 
     </div>
+    <div id="toastNotice" class="toast-notice" role="status" aria-live="polite"></div>
 
     <!-- Scripts -->
     <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
@@ -494,11 +546,51 @@
             return fields[0] || null;
         }
 
-        // Custom DataTables filter for dynamic Numeric Range (scoped to #dynamicTable)
+        let toastTimer = null;
+        function showToast(message, variant) {
+            const el = document.getElementById('toastNotice');
+            if (!el) return;
+            el.textContent = message;
+            el.className = 'toast-notice' + (variant ? ' toast-' + variant : '');
+            el.style.display = 'block';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() {
+                el.style.display = 'none';
+            }, 3500);
+        }
+
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Custom DataTables filter for Numeric Range & Stock Non-Zero toggle (scoped to #dynamicTable)
         $.fn.dataTable.ext.search = [];
         $.fn.dataTable.ext.search.push(
             function(settings, data, dataIndex, rowData) {
                 if (!settings.nTable || settings.nTable.id !== 'dynamicTable') return true;
+
+                if ($('#stockNonZeroOnly').is(':checked') && !isDoctorDataset()) {
+                    const schema = resolveStockAndSaleSchema(currentFields);
+                    if (schema.supported && rowData) {
+                        const qtyCols = [
+                            schema.netSaleCol,
+                            schema.clsStkCol,
+                            schema.opCol,
+                            findFieldName(currentFields, ['Sale']),
+                            findFieldName(currentFields, ['Pur_', 'Pur.'])
+                        ].filter(Boolean);
+                        const hasPositive = qtyCols.some(col => {
+                            const n = parseNumericValue(rowData[col]);
+                            return !isNaN(n) && Math.abs(n) > 0;
+                        });
+                        if (!hasPositive) return false;
+                    }
+                }
 
                 const min = parseNumericValue($(rangeSlot.minEl).val());
                 const max = parseNumericValue($(rangeSlot.maxEl).val());
@@ -531,9 +623,15 @@
 
         document.addEventListener('DOMContentLoaded', function() {
             librariesReady();
+            const toastEl = document.getElementById('toastNotice');
+            if (toastEl) {
+                toastEl.addEventListener('click', function() {
+                    toastEl.style.display = 'none';
+                });
+            }
         });
 
-        // Close ColVis collection on Escape and inject mobile Done button when opened
+        // Close ColVis collection on Escape and inject search bar, Show All, and Done controls
         if (window.jQuery) {
             $(document).on('keydown', function(e) {
                 if (e.key === 'Escape' && $('div.dt-button-collection').length) {
@@ -544,12 +642,35 @@
                 setTimeout(function() {
                     const $coll = $('div.dt-button-collection');
                     if ($coll.length && !$coll.find('.dt-collection-close-bar').length) {
-                        const $bar = $('<div class="dt-collection-close-bar">')
+                        const $topRow = $('<div class="dt-collection-top-row">')
                             .append('<span class="dt-collection-close-title">Select Columns</span>')
-                            .append($('<button type="button" class="dt-collection-close-btn">Done</button>').on('click', function(ev) {
-                                ev.stopPropagation();
-                                $('div.dt-button-background').trigger('click');
-                            }));
+                            .append(
+                                $('<div class="dt-collection-actions">')
+                                    .append($('<button type="button" class="dt-collection-reset-btn">Show All</button>').on('click', function(ev) {
+                                        ev.stopPropagation();
+                                        if (dataTableInstance) {
+                                            dataTableInstance.columns().visible(true, false);
+                                            dataTableInstance.columns.adjust();
+                                            $coll.find('.dt-colvis-search').val('').trigger('input');
+                                        }
+                                    }))
+                                    .append($('<button type="button" class="dt-collection-close-btn">Done</button>').on('click', function(ev) {
+                                        ev.stopPropagation();
+                                        $('div.dt-button-background').trigger('click');
+                                    }))
+                            );
+
+                        const $search = $('<input type="search" class="dt-colvis-search" placeholder="Search columns..." aria-label="Search columns">')
+                            .on('click', function(ev) { ev.stopPropagation(); })
+                            .on('input', function() {
+                                const q = String($(this).val() || '').trim().toLowerCase();
+                                $coll.find('.dt-button.buttons-columnVisibility').each(function() {
+                                    const label = $(this).text().toLowerCase();
+                                    $(this).toggle(!q || label.indexOf(q) !== -1);
+                                });
+                            });
+
+                        const $bar = $('<div class="dt-collection-close-bar">').append($topRow, $search);
                         $coll.prepend($bar);
                     }
                 }, 0);
@@ -855,15 +976,22 @@
             const sheetLabel = sheetName ? ' (' + sheetName + ')' : '';
             statusEl.textContent = 'Loaded: ' + fileName + sheetLabel + ' — ' + currentData.length.toLocaleString() + ' rows, ' + cleanFields.length + ' columns';
             statusEl.style.display = 'block';
+            document.getElementById('uploadDropZone').classList.add('loaded');
             document.getElementById('emptyHint').style.display = 'none';
             document.getElementById('loading').style.display = 'none';
             document.getElementById('mainDashboard').style.display = 'flex';
+
+            const stockSchema = resolveStockAndSaleSchema(cleanFields);
+            $('#stockNonZeroOnly').prop('checked', false);
+            $('#stockNonZeroWrap').toggle(!isDoctor && stockSchema.supported);
+            $('#tableExportExcelBtn').toggle(!isDoctor);
 
             initGlobalFilters(profiles);
             initSegmentationControls();
             initPdfExportControls();
             if (isDoctor) initCharts();
             buildTable(cleanFields);
+            renderStatementSummaryCard(currentData);
             if (isDoctor) updateAnalyticsFromTable();
         }
 
@@ -1004,54 +1132,208 @@
                     }, 150);
                 });
 
-            $('#resetFiltersBtn').off('click').on('click', function() {
-                filterSlots.forEach(slot => {
-                    $(slot.valEl).val('All');
-                });
-                $(rangeSlot.minEl).val('');
-                $(rangeSlot.maxEl).val('');
+            $('#resetFiltersBtn').off('click').on('click', resetAllTableFilters);
 
-                if (dataTableInstance) {
-                    dataTableInstance.search('');
-                    dataTableInstance.columns().search('');
-                    Object.values(columnFilterSelects).forEach($sel => $sel.val(''));
-                    dataTableInstance.draw();
-                }
+            $('#stockNonZeroOnly').off('change').on('change', function() {
+                if (dataTableInstance) dataTableInstance.draw();
             });
 
-            $('#exportExcelBtn').off('click').on('click', function() {
-                if (!dataTableInstance) return;
-                const rowsToExport = dataTableInstance.rows({ search: 'applied' }).data().toArray();
-                if (rowsToExport.length === 0) {
-                    alert('No filtered records to export.');
-                    return;
-                }
+            $('#exportExcelBtn, #tableExportExcelBtn').off('click').on('click', exportFilteredRecordsExcel);
+        }
 
-                const visibleOnly = $('#exportVisibleOnly').is(':checked');
-                const exportHeaders = visibleOnly
-                    ? dataTableInstance.columns(':visible').indexes().toArray()
-                        .map(idx => dataTableInstance.settings()[0].aoColumns[idx].name)
-                    : currentFields;
-
-                if (exportHeaders.length === 0) {
-                    alert('No visible columns selected to export.');
-                    return;
-                }
-
-                const projectedRows = rowsToExport.map(row => {
-                    const out = {};
-                    exportHeaders.forEach(colName => {
-                        out[colName] = row[colName] !== undefined ? row[colName] : '';
-                    });
-                    return out;
-                });
-
-                const worksheet = XLSX.utils.json_to_sheet(projectedRows, { header: exportHeaders });
-                const workbook = XLSX.utils.book_new();
-                XLSX.utils.book_append_sheet(workbook, worksheet, 'Filtered_Records');
-                const baseName = currentFileName ? currentFileName.replace(/\.[^.]+$/, '') : 'doctor_dashboard';
-                XLSX.writeFile(workbook, baseName + '_filtered.xlsx');
+        function resetAllTableFilters() {
+            filterSlots.forEach(slot => {
+                $(slot.valEl).val('All');
             });
+            $(rangeSlot.minEl).val('');
+            $(rangeSlot.maxEl).val('');
+            $('#stockNonZeroOnly').prop('checked', false);
+
+            if (dataTableInstance) {
+                dataTableInstance.search('');
+                dataTableInstance.columns().search('');
+                Object.values(columnFilterSelects).forEach($sel => $sel.val(''));
+                dataTableInstance.draw();
+            }
+        }
+
+        function exportFilteredRecordsExcel() {
+            if (!dataTableInstance) return;
+            const rowsToExport = dataTableInstance.rows({ search: 'applied' }).data().toArray();
+            if (rowsToExport.length === 0) {
+                showToast('No filtered records to export.', 'warn');
+                return;
+            }
+
+            const visibleOnly = $('#exportVisibleOnly').is(':checked');
+            const exportFields = visibleOnly
+                ? dataTableInstance.columns(':visible').indexes().toArray()
+                    .map(idx => dataTableInstance.settings()[0].aoColumns[idx].name)
+                : currentFields;
+
+            if (exportFields.length === 0) {
+                showToast('No visible columns selected to export.', 'warn');
+                return;
+            }
+
+            const exportLabels = exportFields.map(f => currentDisplayLabels[f] || f);
+            const projectedRows = rowsToExport.map(row => {
+                const out = {};
+                exportFields.forEach((colName, idx) => {
+                    out[exportLabels[idx]] = row[colName] !== undefined ? row[colName] : '';
+                });
+                return out;
+            });
+
+            const worksheet = XLSX.utils.json_to_sheet(projectedRows, { header: exportLabels });
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Filtered_Records');
+            const baseName = currentFileName ? currentFileName.replace(/\.[^.]+$/, '') : 'statement_dashboard';
+            XLSX.writeFile(workbook, baseName + '_filtered.xlsx');
+            showToast('Exported ' + rowsToExport.length.toLocaleString() + ' rows to Excel.', 'success');
+        }
+
+        function parseStatementFooterPairs(footerLines) {
+            const pairs = [];
+            (Array.isArray(footerLines) ? footerLines : []).forEach(rawLine => {
+                const chunks = String(rawLine || '')
+                    .trim()
+                    .replace(/\s*:\s*/g, ' : ')
+                    .split(/\s{2,}/)
+                    .map(s => s.trim())
+                    .filter(Boolean);
+                chunks.forEach(chunk => {
+                    const clean = chunk.replace(/^total\s*:\s*/i, '');
+                    const colonIdx = clean.indexOf(':');
+                    if (colonIdx !== -1) {
+                        const key = clean.slice(0, colonIdx).trim();
+                        const val = clean.slice(colonIdx + 1).trim();
+                        if (key && val) pairs.push({ key, val });
+                    }
+                });
+            });
+            return pairs;
+        }
+
+        function renderStatementSummaryCard(filteredRows) {
+            const $card = $('#statementSummaryCard');
+            const isDoctor = isDoctorDataset();
+            const stockSchema = resolveStockAndSaleSchema(currentFields);
+            const hasMeta = currentReportMeta && ((currentReportMeta.bannerLines && currentReportMeta.bannerLines.length > 0) || (currentReportMeta.footerLines && currentReportMeta.footerLines.length > 0));
+
+            if (isDoctor || (!stockSchema.supported && !hasMeta)) {
+                $card.hide().empty();
+                return;
+            }
+
+            const banner = parseStockSaleBanner(currentReportMeta);
+            const pairs = parseStatementFooterPairs(currentReportMeta ? currentReportMeta.footerLines : []);
+            const filteredCount = Array.isArray(filteredRows) ? filteredRows.length : currentData.length;
+
+            const $head = $('<div class="statement-summary-head">')
+                .append($('<div class="statement-company">').text(banner.companyName || currentFileName || 'Statement Summary'))
+                .append($('<div class="statement-period">').text(
+                    (banner.titleLine ? banner.titleLine + (banner.periodLine ? ' • ' : '') : '') +
+                    (banner.periodLine || '') +
+                    ' • Showing ' + filteredCount.toLocaleString() + ' / ' + currentData.length.toLocaleString() + ' items'
+                ));
+
+            $card.empty().append($head);
+            if (banner.addressLine) {
+                $card.append($('<div class="statement-address">').text(banner.addressLine));
+            }
+            if (pairs.length > 0) {
+                const $metrics = $('<div class="statement-metrics">');
+                pairs.forEach(p => {
+                    $metrics.append(
+                        $('<span class="statement-metric-pill">')
+                            .append(document.createTextNode(p.key + ': '))
+                            .append($('<strong>').text(p.val))
+                    );
+                });
+                $card.append($metrics);
+            }
+            $card.css('display', 'flex');
+        }
+
+        function renderActiveFilterChips() {
+            const $bar = $('#activeFiltersBar').empty().hide();
+            if (!dataTableInstance) return;
+
+            const chips = [];
+            const globalSearch = String(dataTableInstance.search() || '').trim();
+            if (globalSearch) {
+                chips.push({
+                    label: 'Search: "' + globalSearch + '"',
+                    onClear: function() {
+                        dataTableInstance.search('').draw();
+                    }
+                });
+            }
+
+            if ($('#stockNonZeroOnly').is(':checked')) {
+                chips.push({
+                    label: 'Non-Zero Sale / Stock Only',
+                    onClear: function() {
+                        $('#stockNonZeroOnly').prop('checked', false);
+                        dataTableInstance.draw();
+                    }
+                });
+            }
+
+            const minRaw = $(rangeSlot.minEl).val();
+            const maxRaw = $(rangeSlot.maxEl).val();
+            if (rangeSlot.field && (minRaw !== '' || maxRaw !== '')) {
+                const labelName = currentDisplayLabels[rangeSlot.field] || rangeSlot.field;
+                chips.push({
+                    label: labelName + ': ' + (minRaw !== '' ? minRaw : '…') + ' – ' + (maxRaw !== '' ? maxRaw : '…'),
+                    onClear: function() {
+                        $(rangeSlot.minEl).val('');
+                        $(rangeSlot.maxEl).val('');
+                        dataTableInstance.draw();
+                    }
+                });
+            }
+
+            dataTableInstance.columns().every(function() {
+                const colIdx = this.index();
+                const colName = this.settings()[0].aoColumns[colIdx].name;
+                const dispLabel = currentDisplayLabels[colName] || colName;
+                const rawSearch = this.search();
+                if (!rawSearch) return;
+
+                let displayVal = rawSearch;
+                if (rawSearch === '^$') {
+                    displayVal = 'Unknown / Blank';
+                } else if (rawSearch.startsWith('^') && rawSearch.endsWith('$')) {
+                    displayVal = rawSearch.slice(1, -1).replace(/\\(.)/g, '$1');
+                }
+
+                chips.push({
+                    label: dispLabel + ': ' + displayVal,
+                    onClear: function() {
+                        applyColumnFilter(colName, '', true);
+                    }
+                });
+            });
+
+            if (chips.length === 0) return;
+
+            $bar.append('<span class="active-filters-label">Active Filters:</span>');
+            chips.forEach(ch => {
+                $bar.append(
+                    $('<button type="button" class="active-filter-chip" title="Remove filter">')
+                        .text(ch.label + ' ×')
+                        .on('click', ch.onClear)
+                );
+            });
+            if (chips.length > 1) {
+                $bar.append(
+                    $('<button type="button" class="active-filter-chip chip-clear-all">Clear All</button>')
+                        .on('click', resetAllTableFilters)
+                );
+            }
+            $bar.css('display', 'flex');
         }
 
         // --- DETAILED RECORDS PDF EXPORT --- //
@@ -1362,141 +1644,154 @@
             if (!dataTableInstance) return;
             const rowsToExport = dataTableInstance.rows({ search: 'applied', order: 'applied' }).data().toArray();
             if (rowsToExport.length === 0) {
-                alert('No filtered records to export as PDF.');
+                showToast('No filtered records to export as PDF.', 'warn');
                 return;
             }
 
             if (!window.jspdf || typeof window.jspdf.jsPDF !== 'function') {
-                alert('PDF export library failed to load. Please check your internet connection and reload.');
+                showToast('PDF export library failed to load. Please check your connection and reload.', 'warn');
                 return;
             }
 
-            const mode = $('#pdfExportMode').val();
-            const callSchema = resolveCallSheetSchema(currentFields);
-            const stockSchema = resolveStockAndSaleSchema(currentFields);
-            const baseName = currentFileName ? currentFileName.replace(/\.[^.]+$/, '') : 'doctor_dashboard';
+            const $btn = $('#exportPdfBtn');
+            const origText = $btn.text();
+            $btn.prop('disabled', true).text('Generating PDF...');
 
-            if (mode === 'stockandsale' && stockSchema.supported) {
-                const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-                if (typeof doc.autoTable !== 'function') {
-                    alert('PDF table plugin failed to load. Please reload the page.');
-                    return;
-                }
-                exportStockAndSalePdf(doc, rowsToExport, baseName);
-                return;
-            }
+            setTimeout(function() {
+                try {
+                    const mode = $('#pdfExportMode').val();
+                    const callSchema = resolveCallSheetSchema(currentFields);
+                    const stockSchema = resolveStockAndSaleSchema(currentFields);
+                    const baseName = currentFileName ? currentFileName.replace(/\.[^.]+$/, '') : 'statement_dashboard';
 
-            if (mode === 'callsheet' && callSchema.supported) {
-                const doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-                if (typeof doc.autoTable !== 'function') {
-                    alert('PDF table plugin failed to load. Please reload the page.');
-                    return;
-                }
-
-                const sortedRows = sortRowsForCallSheet(rowsToExport, callSchema);
-                const body = sortedRows.map(row => [
-                    extractDoctorDisplayName(row, callSchema),
-                    callSchema.specCol ? String(normalizeCellValue(row[callSchema.specCol])) : '',
-                    callSchema.mdlCol ? String(normalizeCellValue(row[callSchema.mdlCol])) : '',
-                    callSchema.chemCol ? formatChemistCell(row[callSchema.chemCol]) : '',
-                    '',
-                    '',
-                    ''
-                ]);
-
-                doc.autoTable({
-                    head: [['Name', 'Specialty as per\nQualification', 'MDL Number', 'Associated Chemist', '', '', '']],
-                    body: body,
-                    margin: { top: 7, right: 7, bottom: 7, left: 7 },
-                    theme: 'grid',
-                    showHead: 'firstPage',
-                    rowPageBreak: 'avoid',
-                    styles: {
-                        font: 'helvetica',
-                        fontSize: 7.5,
-                        textColor: [0, 0, 0],
-                        fillColor: [255, 255, 255],
-                        lineColor: [0, 0, 0],
-                        lineWidth: 0.2,
-                        cellPadding: { top: 0.9, right: 1.4, bottom: 0.9, left: 1.4 },
-                        valign: 'bottom',
-                        overflow: 'linebreak'
-                    },
-                    headStyles: {
-                        fillColor: [255, 255, 255],
-                        textColor: [0, 0, 0],
-                        fontStyle: 'bold',
-                        lineColor: [0, 0, 0],
-                        lineWidth: 0.2,
-                        valign: 'bottom',
-                        halign: 'left'
-                    },
-                    alternateRowStyles: {
-                        fillColor: [255, 255, 255]
-                    },
-                    columnStyles: {
-                        0: { cellWidth: 46, halign: 'left' },
-                        1: { cellWidth: 26, halign: 'left' },
-                        2: { cellWidth: 18, halign: 'right' },
-                        3: { cellWidth: 67, halign: 'left' },
-                        4: { cellWidth: 13 },
-                        5: { cellWidth: 13 },
-                        6: { cellWidth: 13 }
-                    },
-                    didParseCell: function(data) {
-                        if (data.section === 'head' && data.column.index === 2) {
-                            data.cell.styles.halign = 'left';
+                    if (mode === 'stockandsale' && stockSchema.supported) {
+                        const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+                        if (typeof doc.autoTable !== 'function') {
+                            showToast('PDF table plugin failed to load. Please reload the page.', 'warn');
+                            return;
                         }
+                        exportStockAndSalePdf(doc, rowsToExport, baseName);
+                        showToast('Downloaded Stock & Sale PDF (' + rowsToExport.length + ' rows).', 'success');
+                        return;
                     }
-                });
 
-                doc.save(baseName + '_filtered.pdf');
-                return;
-            }
+                    if (mode === 'callsheet' && callSchema.supported) {
+                        const doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                        if (typeof doc.autoTable !== 'function') {
+                            showToast('PDF table plugin failed to load. Please reload the page.', 'warn');
+                            return;
+                        }
 
-            const visibleFields = dataTableInstance.columns(':visible').indexes().toArray()
-                .map(idx => dataTableInstance.settings()[0].aoColumns[idx].name);
-            if (visibleFields.length === 0) {
-                alert('No visible columns selected to export as PDF.');
-                return;
-            }
+                        const sortedRows = sortRowsForCallSheet(rowsToExport, callSchema);
+                        const body = sortedRows.map(row => [
+                            extractDoctorDisplayName(row, callSchema),
+                            callSchema.specCol ? String(normalizeCellValue(row[callSchema.specCol])) : '',
+                            callSchema.mdlCol ? String(normalizeCellValue(row[callSchema.mdlCol])) : '',
+                            callSchema.chemCol ? formatChemistCell(row[callSchema.chemCol]) : '',
+                            '',
+                            '',
+                            ''
+                        ]);
 
-            const visibleHeaders = visibleFields.map(f => currentDisplayLabels[f] || f);
-            const doc = new window.jspdf.jsPDF({
-                orientation: visibleFields.length > 5 ? 'landscape' : 'portrait',
-                unit: 'mm',
-                format: 'a4'
-            });
-            if (typeof doc.autoTable !== 'function') {
-                alert('PDF table plugin failed to load. Please reload the page.');
-                return;
-            }
+                        doc.autoTable({
+                            head: [['Name', 'Specialty as per\nQualification', 'MDL Number', 'Associated Chemist', '', '', '']],
+                            body: body,
+                            margin: { top: 7, right: 7, bottom: 7, left: 7 },
+                            theme: 'grid',
+                            showHead: 'firstPage',
+                            rowPageBreak: 'avoid',
+                            styles: {
+                                font: 'helvetica',
+                                fontSize: 7.5,
+                                textColor: [0, 0, 0],
+                                fillColor: [255, 255, 255],
+                                lineColor: [0, 0, 0],
+                                lineWidth: 0.2,
+                                cellPadding: { top: 0.9, right: 1.4, bottom: 0.9, left: 1.4 },
+                                valign: 'bottom',
+                                overflow: 'linebreak'
+                            },
+                            headStyles: {
+                                fillColor: [255, 255, 255],
+                                textColor: [0, 0, 0],
+                                fontStyle: 'bold',
+                                lineColor: [0, 0, 0],
+                                lineWidth: 0.2,
+                                valign: 'bottom',
+                                halign: 'left'
+                            },
+                            alternateRowStyles: {
+                                fillColor: [255, 255, 255]
+                            },
+                            columnStyles: {
+                                0: { cellWidth: 46, halign: 'left' },
+                                1: { cellWidth: 26, halign: 'left' },
+                                2: { cellWidth: 18, halign: 'right' },
+                                3: { cellWidth: 67, halign: 'left' },
+                                4: { cellWidth: 13 },
+                                5: { cellWidth: 13 },
+                                6: { cellWidth: 13 }
+                            },
+                            didParseCell: function(data) {
+                                if (data.section === 'head' && data.column.index === 2) {
+                                    data.cell.styles.halign = 'left';
+                                }
+                            }
+                        });
 
-            const body = rowsToExport.map(row =>
-                visibleFields.map(colName => String(normalizeCellValue(row[colName])))
-            );
+                        doc.save(baseName + '_filtered.pdf');
+                        showToast('Downloaded Call Sheet PDF (' + rowsToExport.length.toLocaleString() + ' rows).', 'success');
+                        return;
+                    }
 
-            doc.autoTable({
-                head: [visibleHeaders],
-                body: body,
-                margin: { top: 8, right: 8, bottom: 8, left: 8 },
-                theme: 'grid',
-                showHead: 'everyPage',
-                horizontalPageBreak: true,
-                styles: {
-                    font: 'helvetica',
-                    fontSize: visibleHeaders.length > 10 ? 6 : 7.5,
-                    cellPadding: 1.5,
-                    overflow: 'linebreak'
-                },
-                headStyles: {
-                    fillColor: [31, 73, 125],
-                    textColor: [255, 255, 255],
-                    fontStyle: 'bold'
+                    const visibleFields = dataTableInstance.columns(':visible').indexes().toArray()
+                        .map(idx => dataTableInstance.settings()[0].aoColumns[idx].name);
+                    if (visibleFields.length === 0) {
+                        showToast('No visible columns selected to export as PDF.', 'warn');
+                        return;
+                    }
+
+                    const visibleHeaders = visibleFields.map(f => currentDisplayLabels[f] || f);
+                    const doc = new window.jspdf.jsPDF({
+                        orientation: visibleFields.length > 5 ? 'landscape' : 'portrait',
+                        unit: 'mm',
+                        format: 'a4'
+                    });
+                    if (typeof doc.autoTable !== 'function') {
+                        showToast('PDF table plugin failed to load. Please reload the page.', 'warn');
+                        return;
+                    }
+
+                    const body = rowsToExport.map(row =>
+                        visibleFields.map(colName => String(normalizeCellValue(row[colName])))
+                    );
+
+                    doc.autoTable({
+                        head: [visibleHeaders],
+                        body: body,
+                        margin: { top: 8, right: 8, bottom: 8, left: 8 },
+                        theme: 'grid',
+                        showHead: 'everyPage',
+                        horizontalPageBreak: true,
+                        styles: {
+                            font: 'helvetica',
+                            fontSize: visibleHeaders.length > 10 ? 6 : 7.5,
+                            cellPadding: 1.5,
+                            overflow: 'linebreak'
+                        },
+                        headStyles: {
+                            fillColor: [31, 73, 125],
+                            textColor: [255, 255, 255],
+                            fontStyle: 'bold'
+                        }
+                    });
+
+                    doc.save(baseName + '_filtered.pdf');
+                    showToast('Downloaded PDF (' + rowsToExport.length.toLocaleString() + ' rows).', 'success');
+                } finally {
+                    $btn.prop('disabled', false).text(origText);
                 }
-            });
-
-            doc.save(baseName + '_filtered.pdf');
+            }, 0);
         }
 
         // --- KPI & CHART ANALYTICS --- //
@@ -1706,15 +2001,16 @@
 
         function exportMatrixWorkbook(exportState, sheetName, fileSuffix) {
             if (!exportState || !exportState.aoa || exportState.aoa.length <= 2) {
-                alert('No summary rows to export.');
+                showToast('No summary rows to export.', 'warn');
                 return;
             }
             const ws = XLSX.utils.aoa_to_sheet(exportState.aoa);
             ws['!merges'] = exportState.merges;
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, sheetName);
-            const baseName = currentFileName ? currentFileName.replace(/\.[^.]+$/, '') : 'doctor_dashboard';
+            const baseName = currentFileName ? currentFileName.replace(/\.[^.]+$/, '') : 'statement_dashboard';
             XLSX.writeFile(wb, baseName + fileSuffix);
+            showToast('Exported ' + sheetName.replace(/_/g, ' ') + ' Excel.', 'success');
         }
 
         function hasDoctorSegmentationFields() {
@@ -2252,11 +2548,34 @@
             $('#dynamicTable').empty();
             columnFilterSelects = {};
 
-            const cols = fields.map(f => ({
-                data: f,
-                name: f,
-                render: $.fn.dataTable.render.text()
-            }));
+            const cols = fields.map(f => {
+                const isStatusCol = /^(dr[\s_]*status|status)$/i.test(f);
+                const isClassCol = /^class$/i.test(f);
+                return {
+                    data: f,
+                    name: f,
+                    render: function(data, type) {
+                        const text = (data === null || data === undefined) ? '' : String(data);
+                        if (type !== 'display') return text;
+                        const trimmed = text.trim();
+                        if (!trimmed) return '';
+                        const upper = trimmed.toUpperCase();
+                        if (isStatusCol && upper === 'ACTIVE') {
+                            return '<span class="cell-badge cell-badge-active">' + escapeHtml(trimmed) + '</span>';
+                        }
+                        if (isStatusCol && upper === 'INACTIVE') {
+                            return '<span class="cell-badge cell-badge-inactive">' + escapeHtml(trimmed) + '</span>';
+                        }
+                        if (isClassCol && upper === 'SUPER CORE') {
+                            return '<span class="cell-badge cell-badge-super">' + escapeHtml(trimmed) + '</span>';
+                        }
+                        if (isClassCol && upper === 'CORE') {
+                            return '<span class="cell-badge cell-badge-core">' + escapeHtml(trimmed) + '</span>';
+                        }
+                        return escapeHtml(text);
+                    }
+                };
+            });
 
             const $thead = $('<thead>');
             const $headerRow = $('<tr class="header-row">');
@@ -2362,6 +2681,11 @@
 
             $('#dynamicTable')
                 .on('draw.dt', function() {
+                    const filteredRows = dataTableInstance
+                        ? dataTableInstance.rows({ search: 'applied' }).data().toArray()
+                        : currentData;
+                    renderStatementSummaryCard(filteredRows);
+                    renderActiveFilterChips();
                     updateAnalyticsFromTable();
                 })
                 .on('column-visibility.dt', function() {
